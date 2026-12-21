@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PINBALL WIZARD — Amiga Workbench Online Flash &amp; Diagnostic Suite</title>
+  <link rel="stylesheet" href="css/amiga-hardware.css" />
+  <link rel="stylesheet" href="css/workbench-ui.css" />
+</head>
+<body>
+  <!-- ======================================================================
+       OUTER AMIGA ARCADE / COPPER-LIST DESK STAGE
+       ====================================================================== -->
+  <main class="arcade-stage">
+    <div class="arcade-copper-bars" aria-hidden="true"></div>
+    <div class="arcade-grid-floor" aria-hidden="true"></div>
+
+    <!-- ====================================================================
+         COMMODORE AMIGA 1084S-P4 3D CRT MONITOR
+         ==================================================================== -->
+    <section class="amiga-monitor" aria-label="Amiga 1084S CRT Monitor">
+      <div class="monitor-top-vents" aria-hidden="true"></div>
+
+      <div class="crt-cavity">
+        <div id="crtTube" class="crt-tube scanlines-on">
+          <div class="crt-off-dot" data-i18n="crtOff">[ MONITOR STANDBY — DRÜCKE POWER UNTEN RECHTS ]</div>
+
+          <!-- ==============================================================
+               1. KICKSTART / SVG 3.5" FLOPPY BOOT ANIMATION
+               ============================================================== -->
+          <div id="kickstartScreen" class="kickstart-screen">
+            <div class="kickstart-header">
+              <div class="kickstart-rom-title">AMIGA ROM &amp; PBWZ FLASH-OS</div>
+              <div class="kickstart-rom-sub">Kickstart v40.68 • WebSerial Hardware Bridge • Release 2.6</div>
+            </div>
+
+            <!-- Custom Vector Amiga DF0: Floppy Drive + Animated 3.5" DD Disk -->
+            <svg class="kickstart-stage-svg" viewBox="0 0 420 225" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Amiga Disketten-Bootanimation">
+              <defs>
+                <linearGradient id="amigaSlotPlastic" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#e3dcc8" />
+                  <stop offset="55%" stop-color="#c3bba6" />
+                  <stop offset="100%" stop-color="#8d8572" />
+                </linearGradient>
+                <linearGradient id="floppyBlue" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#1967c2" />
+                  <stop offset="65%" stop-color="#0d4a96" />
+                  <stop offset="100%" stop-color="#073169" />
+                </linearGradient>
+                <linearGradient id="metalShutter" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#eef2f7" />
+                  <stop offset="45%" stop-color="#b8c0cc" />
+                  <stop offset="100%" stop-color="#828a96" />
+                </linearGradient>
+                <clipPath id="belowSlotClip">
+                  <rect x="0" y="54" width="420" height="175" />
+                </clipPath>
+              </defs>
+
+              <!-- Amiga Internal Drive Bezel Housing (DF0:) -->
+              <rect x="44" y="18" width="332" height="62" rx="5" fill="url(#amigaSlotPlastic)" stroke="#4c473b" stroke-width="2.5" />
+              <rect x="64" y="39" width="256" height="16" rx="2" fill="#14161b" stroke="#696253" stroke-width="1.5" />
+              <!-- Recessed Central Disk Grab Cutout -->
+              <path d="M168 35 H216 V59 H168 Z" fill="#1d2027" />
+              <!-- Eject Button -->
+              <rect x="330" y="40" width="28" height="14" rx="1.5" fill="#7c7666" stroke="#3c382f" stroke-width="1.5" />
+              <!-- Drive Activity LED on Slot -->
+              <rect class="drive-slot-led" x="72" y="26" width="18" height="6" rx="1" stroke="#2a1d10" stroke-width="1" />
+              <text x="97" y="32" fill="#4f493c" font-family="Consolas, monospace" font-size="9" font-weight="bold">DF0: PBWZ-BOOT</text>
+
+              <!-- Animated 3.5" Amiga Floppy Disk Entering Slot -->
+              <g clip-path="url(#belowSlotClip)">
+                <g id="bootFloppyGroup" class="floppy-disk-group">
+                  <!-- Main Disk Body (Notched corner top-right) -->
+                  <path d="M116 58 H258 L270 70 V192 H116 Z" fill="url(#floppyBlue)" stroke="#051c3d" stroke-width="2.5" />
+                  <!-- Shutter Recess -->
+                  <rect x="144" y="58" width="88" height="44" fill="#061d40" />
+                  <!-- Magnetic Platter Peek -->
+                  <rect x="166" y="64" width="24" height="32" rx="2" fill="#2a1e17" stroke="#574133" stroke-width="1" />
+                  <!-- Sliding Metal Shutter -->
+                  <g id="bootFloppyShutter" class="floppy-shutter-slide">
+                    <rect x="152" y="58" width="76" height="43" fill="url(#metalShutter)" stroke="#4f5661" stroke-width="1.5" />
+                    <rect x="196" y="64" width="18" height="31" fill="#18202c" />
+                  </g>
+                  <!-- Classic Striped Amiga Disk Label -->
+                  <rect x="132" y="112" width="122" height="72" rx="2" fill="#f7f5ee" stroke="#c8c2b0" stroke-width="1" />
+                  <rect x="132" y="112" width="122" height="13" fill="#ff8800" />
+                  <rect x="132" y="125" width="122" height="4" fill="#0055aa" />
+                  <text x="139" y="122" fill="#001229" font-family="Consolas, monospace" font-size="9.5" font-weight="bold">PINBALL WIZARD OS</text>
+                  <text x="139" y="143" fill="#111827" font-family="Consolas, monospace" font-size="10" font-weight="bold">Workbench Flash v2.6</text>
+                  <text x="139" y="156" fill="#374151" font-family="Consolas, monospace" font-size="8.5">ESP32-S3 • ESP32-P4 • C6</text>
+                  <text x="139" y="170" fill="#0055aa" font-family="Consolas, monospace" font-size="8" font-weight="bold">880KB DD • SYSTEM DISK 1</text>
+                  <!-- HD/Write-Protect Tab -->
+                  <rect x="122" y="172" width="6" height="10" fill="#091326" />
+                </g>
+              </g>
+            </svg>
+
+            <div class="kickstart-telemetry">
+              <div class="kickstart-track-row">
+                <span id="bootStatusLabel">INSERTING DF0:PBWZ_WORKBENCH_26.ADF</span>
+                <span id="bootTrackCounter">TRK 00 / 39</span>
+              </div>
+              <div class="kickstart-bar-outer">
+                <div id="bootProgressBar" class="kickstart-bar-fill"></div>
+              </div>
+              <div id="bootSubLog" class="kickstart-boot-log" data-i18n="bootInitLog">Initializing Paula UART &amp; WebSerial.device...</div>
+            </div>
+
+            <button id="btnSkipBoot" type="button" class="kickstart-skip-btn" data-i18n="bootSkip">[ SKIP BOOT / SPACE ]</button>
+          </div>
+
+          <!-- ==============================================================
+               2. AMIGA WORKBENCH 2.6 OPERATING SYSTEM (MAIN SCREEN)
+               ============================================================== -->
+          <div id="workbenchOs" class="workbench-os" data-wb-theme="wb13">
+            <!-- Top Amiga Workbench Screen Title Bar -->
+            <header class="wb-screen-bar">
+              <div class="wb-bar-left">
+                <span class="wb-boing-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                <span id="topScreenTitle" class="wb-screen-title" data-i18n="topTitle">PBWZ Workbench 2.6 • Online Flash &amp; Diagnostic Suite (WebSerial + esptool-js)</span>
+              </div>
+              <div class="wb-bar-right">
+                <div id="langControl" class="wb-lang-control">
+                  <button id="btnLangCycle" type="button" class="wb-lang-btn" title="Sprache wechseln">
+                    <span id="langActiveFlag" class="wb-lang-flag"></span>
+                    <span id="langActiveCode">DE</span>
+                  </button>
+                  <button id="btnLangMenu" type="button" class="wb-lang-caret" aria-label="Language menu" aria-expanded="false">▼</button>
+                  <div id="langMenuDropdown" class="wb-lang-menu" role="menu"></div>
+                </div>
+                <span id="topChipBadge" class="wb-status-chip">TARGET: PBWZ-26 / P4 (ESP32-P4)</span>
+                <span id="topPortBadge" class="wb-status-chip">PORT: OFFLINE</span>
+                <button id="btnTopThemeSwitch" type="button" class="wb-gadget-btn" data-i18n-title="themeBtnTitle" title="Zwischen Workbench 1.3 Blau und Workbench 2.0 Grau umschalten">WB 1.3 / 2.0</button>
+              </div>
+            </header>
+
+            <!-- Main Desktop Workspace (Icon Rail + Active App + Intelligent AmigaShell) -->
+            <div id="wbDesktopArea" class="wb-desktop-area">
+              <!-- Left Workbench Desktop Icons -->
+              <nav class="wb-icon-rail" aria-label="Workbench Desktop Icons">
+                <button type="button" class="wb-desk-icon is-active" data-open-app="flasher" data-i18n-title="iconFlashTitle" title="3-Schritt Firmware Flash-Assistent">
+                  <span class="wb-desk-icon-box">
+                    <!-- Pixel-style Chip + Lightning SVG -->
+                    <svg width="28" height="26" viewBox="0 0 28 26" fill="none">
+                      <rect x="6" y="4" width="16" height="18" fill="#002b59" stroke="#000e22" stroke-width="2"/>
+                      <path d="M2 8H6M2 13H6M2 18H6M22 8H26M22 13H26M22 18H26" stroke="#000e22" stroke-width="2"/>
+                      <path d="M15 6L10 14H14L13 20L18 12H14L15 6Z" fill="#ff8800"/>
+                    </svg>
+                  </span>
+                  <span class="wb-desk-icon-label">FlashWiz</span>
+                </button>
+
+                <button type="button" id="iconAmigaShell" class="wb-desk-icon" data-toggle-shell="true" data-i18n-title="iconShellTitle" title="AmigaShell CLI &amp; UART Terminal öffnen / vergrößern">
+                  <span id="shellLiveBadge" class="wb-icon-badge">ON</span>
+                  <span class="wb-desk-icon-box">
+                    <!-- Amiga CLI Prompt Icon -->
+                    <svg width="28" height="26" viewBox="0 0 28 26" fill="none">
+                      <rect x="2" y="3" width="24" height="20" fill="#08101e" stroke="#000e22" stroke-width="2"/>
+                      <path d="M6 9L11 13L6 17" stroke="#ff9419" stroke-width="2.2"/>
+                      <rect x="13" y="15" width="8" height="2.4" fill="#43ea70"/>
+                    </svg>
+                  </span>
+                  <span class="wb-desk-icon-label">AmigaShell</span>
+                </button>
+
+                <button type="button" class="wb-desk-icon" data-open-app="diag" data-i18n-title="iconDiagTitle" title="Live Hardware-, Button- &amp; Gyro-Diagnose">
+                  <span class="wb-desk-icon-box">
+                    <!-- Oscilloscope / Gyro Radar Icon -->
+                    <svg width="28" height="26" viewBox="0 0 28 26" fill="none">
+                      <rect x="2" y="3" width="24" height="20" fill="#071a2b" stroke="#000e22" stroke-width="2"/>
+                      <path d="M4 14H8L11 7L15 19L18 12L20 14H24" stroke="#38e567" stroke-width="2"/>
+                    </svg>
+                  </span>
+                  <span class="wb-desk-icon-label">DiagScope</span>
+                </button>
+
+                <button type="button" class="wb-desk-icon" data-open-app="vault" data-i18n-title="iconVaultTitle" title="Firmware-Archiv (PBWZ25, PBWZ26 Stable &amp; Beta)">
+                  <span class="wb-desk-icon-box">
+                    <!-- Amiga Drawer Icon -->
+                    <svg width="28" height="26" viewBox="0 0 28 26" fill="none">
+                      <rect x="2" y="6" width="24" height="16" fill="#004a99" stroke="#000e22" stroke-width="2"/>
+                      <rect x="5" y="10" width="18" height="9" fill="#f3f6fb" stroke="#000e22" stroke-width="1.5"/>
+                      <rect x="11" y="13" width="6" height="2.5" fill="#ff8800"/>
+                    </svg>
+                  </span>
+                  <span class="wb-desk-icon-label">ROM-Drawer</span>
+                </button>
+
+                <button type="button" class="wb-desk-icon" data-open-app="info" data-i18n-title="iconInfoTitle" title="Jumpers, WebSerial &amp; Netlify Architektur-Info">
+                  <span class="wb-desk-icon-box">
+                    <!-- Amiga ReadMe Doc Icon -->
+                    <svg width="28" height="26" viewBox="0 0 28 26" fill="none">
+                      <path d="M5 2H18L23 7V24H5V2Z" fill="#f7f5ee" stroke="#000e22" stroke-width="2"/>
+                      <path d="M8 9H20M8 13H20M8 17H16" stroke="#004791" stroke-width="2"/>
+                    </svg>
+                  </span>
+                  <span class="wb-desk-icon-label">ReadMe.doc</span>
+                </button>
+
+                <button type="button" id="iconReplayBoot" class="wb-desk-icon" data-i18n-title="iconBootTitle" title="Amiga Disketten-Bootanimation erneut abspielen">
+                  <span class="wb-desk-icon-box">
+                    <!-- 3.5" Floppy Icon -->
+                    <svg width="28" height="26" viewBox="0 0 28 26" fill="none">
+                      <path d="M4 2H21L24 5V24H4V2Z" fill="#1458ad" stroke="#000e22" stroke-width="2"/>
+                      <rect x="9" y="2" width="9" height="7" fill="#ccd3de" stroke="#000e22" stroke-width="1"/>
+                      <rect x="7" y="13" width="14" height="9" fill="#f7f5ee"/>
+                      <rect x="7" y="13" width="14" height="3" fill="#ff8800"/>
+                    </svg>
+                  </span>
+                  <span class="wb-desk-icon-label">Boot DF0:</span>
+                </button>
+              </nav>
+
+              <!-- ============================================================
+                   LEFT / MAIN WORKBENCH APPLICATION WINDOW
+                   ============================================================ -->
+              <section id="mainWbWindow" class="wb-window" aria-label="Workbench Hauptfenster">
+                <div class="wb-win-titlebar">
+                  <span id="mainWinTitle" class="wb-win-title-text">DF0:PBWZ_FlashMaster_v2.6 — Guided Firmware &amp; Stub Loader</span>
+                  <div class="wb-win-stripes" aria-hidden="true"></div>
+                  <div class="wb-win-gadgets">
+                    <button type="button" class="wb-gadget-btn" data-switch-view="flasher" title="FlashMaster">FLASH</button>
+                    <button type="button" class="wb-gadget-btn" data-switch-view="diag" title="Live UART Diagnose">DIAG</button>
+                    <button type="button" class="wb-gadget-btn" data-switch-view="vault" title="Alle ROMs">ROMS</button>
+                  </div>
+                </div>
+
+                <!-- JSON Integrity Warning Banner (only visible if data/projects.json is corrupt or missing) -->
+                <div id="catalogErrorBanner" class="wb-catalog-alert" role="alert" style="display: none;">
+                  <div class="wb-catalog-alert-text">
+                    <strong>⚠ CONFIG WARNING:</strong>
+                    <span id="catalogErrorMsg">data/projects.json could not be loaded.</span>
+                  </div>
+                  <button type="button" id="btnReloadCatalog" class="wb-gadget-btn">RELOAD JSON</button>
+                </div>
+
+                <!-- VIEW A: 3-STEP FLASH WIZARD (DEFAULT) -->
+                <div id="viewFlasher" class="wb-win-body">
+                  <!-- STEP 1: HARDWARE CONTROLLER GRAPHIC CARDS -->
+                  <div class="wb-group-box">
+                    <div class="wb-step-header">
+                      <div class="wb-step-title">
+                        <span class="wb-step-num" data-i18n="step1Num">STEP 1</span>
+                        <span data-i18n="step1Title">CONTROLLER &amp; ESP32-ARCHITEKTUR WÄHLEN</span>
+                      </div>
+                      <span class="wb-step-hint" data-i18n="step1Hint">Klicke auf deine Hardware-Generation</span>
+                    </div>
+                    <div id="controllerGrid" class="controller-grid">
+                      <!-- Rendered dynamically from firmware-catalog.js -->
+                    </div>
+                  </div>
+
+                  <!-- STEP 2: FLASH OPTIONS (CHANNEL INDICATORS, VERSION DISPLAY & SCROLLABLE RELEASE-INFO) -->
+                  <div class="wb-group-box">
+                    <div class="wb-step-header">
+                      <div class="wb-step-title">
+                        <span class="wb-step-num" data-i18n="step2Num">STEP 2</span>
+                        <span data-i18n="step2Title">FLASH OPTIONS</span>
+                      </div>
+                      <span id="selectedArchHint" class="wb-step-hint">RISC-V Dual-Core @ 400 MHz</span>
+                    </div>
+
+                    <div class="fw-controls-grid">
+                      <div class="wb-channel-tabs" aria-label="Release Channel Indicator">
+                        <span id="btnChanStable" class="wb-btn wb-chan-indicator is-active" data-i18n="btnStable">STABLE RELEASE</span>
+                        <span id="btnChanBeta" class="wb-btn wb-chan-indicator" data-i18n="btnBeta">BETA / TEST-LAB</span>
+                      </div>
+                      <div>
+                        <div id="firmwareVersionBox" class="wb-version-box" aria-label="Firmware Version"></div>
+                      </div>
+                    </div>
+
+                    <div id="firmwareDetailsBox" class="fw-release-box">
+                      <!-- Dynamic scrollable last-changes.txt + partition pills -->
+                    </div>
+
+                    <div class="fw-options-row">
+                      <label class="wb-checkbox-label">
+                        <input type="checkbox" id="chkKeepProfiles" checked />
+                        <span data-i18n="chkKeepProfiles">User-Profile &amp; BLE-Bonds behalten (kein Full-Chip-Erase)</span>
+                      </label>
+                      <label class="wb-checkbox-label">
+                        <input type="checkbox" id="chkCustomStub" checked />
+                        <span data-i18n="chkCustomStub">High-Speed Custom JS-Stub aktivieren (921.600 Baud)</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <!-- STEP 3: CONNECT & FLASH EXECUTION -->
+                  <div class="wb-group-box">
+                    <div class="wb-step-header">
+                      <div class="wb-step-title">
+                        <span class="wb-step-num" data-i18n="step3Num">STEP 3</span>
+                        <span data-i18n="step3Title">VERBINDUNG &amp; FLASH-VORGANG (WEBSERIAL &amp; STUB ENGINE)</span>
+                      </div>
+                      <div class="port-status-cluster">
+                        <span id="deviceVersionBadge" class="device-ver-box" style="display: none;">FW: cant read</span>
+                        <span id="portInfoText" class="port-readout-box">USB: Nicht verbunden</span>
+                      </div>
+                    </div>
+
+                    <div id="hwMismatchBanner" class="wb-hw-mismatch-banner" role="alert" style="display: none;">
+                      <strong data-i18n="hwWarnPrefix">⚠ HARDWARE-WARNUNG:</strong>
+                      <span id="hwMismatchText"></span>
+                    </div>
+
+                    <div class="flash-action-row">
+                      <div class="flash-btn-cluster">
+                        <button type="button" id="btnConnectSerial" class="wb-btn">[1] USB / UART VERBINDEN</button>
+                        <button type="button" id="btnStartFlash" class="wb-btn btn-primary-flash" data-i18n="btnFlash">[2] FIRMWARE JETZT FLASHEN</button>
+                        <button type="button" id="btnQuickVerify" class="wb-btn" data-i18n="btnVerify">CHIP-ID &amp; PARTITIONS PRÜFEN</button>
+                      </div>
+                    </div>
+
+                    <div class="amiga-progress-wrap">
+                      <div class="amiga-progress-labels">
+                        <span id="flashStageText" data-i18n="flashReady">Bereit. Wähle Controller &amp; verbinde USB-Port.</span>
+                        <span id="flashPercentText">0%</span>
+                      </div>
+                      <div class="amiga-progress-track">
+                        <div id="flashProgressFill" class="amiga-progress-fill"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- STEP 4: VISIT & SUPPORT PROJECT (GITHUB REPOSITORY LINK) -->
+                  <div class="wb-group-box wb-step4-box">
+                    <div class="wb-step-header">
+                      <div class="wb-step-title">
+                        <span class="wb-step-num" data-i18n="step4Num">STEP 4</span>
+                        <span data-i18n="step4Title">OPEN-SOURCE PROJEKT &amp; SUPPORT</span>
+                      </div>
+                    </div>
+                    <div class="wb-project-support-body">
+                      <div class="wb-support-line" data-i18n="step4SupportLabel">Besuche und supporte das Projekt:</div>
+                      <a id="projectGithubLink" class="wb-project-git-link" href="https://github.com/VR-addicted" target="_blank" rel="noopener noreferrer">https://github.com/VR-addicted</a>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- VIEW B: LIVE HARDWARE DIAGNOSTICS (DIAGSCOPE) -->
+                <div id="viewDiag" class="wb-win-body" style="display: none;">
+                  <div class="wb-group-box">
+                    <div class="wb-step-header">
+                      <div class="wb-step-title">
+                        <span class="wb-step-num">UART LIVE</span>
+                        <span data-i18n="diagMatrixTitle">PINBALL BUTTON MATRIX (GPIO.in1) &amp; TEST-INJEKTION</span>
+                      </div>
+                      <button type="button" id="btnToggleTelemetry" class="wb-btn">START DEMO-STREAM</button>
+                    </div>
+                    <p data-i18n="diagMatrixDesc" style="font-size: 11px; margin-bottom: 8px; color: var(--wb-text-muted);">
+                      Simuliert den Non-Blocking Echtzeit-Register-Dump des angeschlossenen PBWZ-Controllers (oder klicke eine Taste zum Testen):
+                    </p>
+                    <div id="pinMatrixGrid" class="pinball-btn-matrix">
+                      <div class="pin-indicator" data-pin="GPIO 32"><span>FLIPPER LEFT (LB)</span><strong>GPIO 32</strong></div>
+                      <div class="pin-indicator" data-pin="GPIO 50"><span>FLIPPER RIGHT (RB)</span><strong>GPIO 50</strong></div>
+                      <div class="pin-indicator" data-pin="GPIO 34"><span>BUTTON X LEFT</span><strong>GPIO 34</strong></div>
+                      <div class="pin-indicator" data-pin="GPIO 51"><span>BUTTON Y RIGHT</span><strong>GPIO 51</strong></div>
+                      <div class="pin-indicator" data-pin="GPIO 35"><span>FRONT LEFT (B / SHIFT)</span><strong>GPIO 35</strong></div>
+                      <div class="pin-indicator" data-pin="GPIO 49"><span>FRONT RIGHT (A / START)</span><strong>GPIO 49</strong></div>
+                    </div>
+                  </div>
+
+                  <div class="diag-grid">
+                    <div class="wb-group-box">
+                      <div class="wb-step-header">
+                        <div class="wb-step-title">
+                          <span class="wb-step-num">IMU 1kHz</span>
+                          <span data-i18n="diagGyroTitle">2D GYRO NUDGE WASSERWAAGE</span>
+                        </div>
+                      </div>
+                      <div class="gyro-scope-box">
+                        <div class="gyro-radar">
+                          <div id="gyroBubble" class="gyro-bubble"></div>
+                        </div>
+                        <div style="font-size: 11.5px; line-height: 1.55;">
+                          <div>Sensor: <strong id="diagImuName">QMI8658 @ 0x6B</strong></div>
+                          <div>Pitch (X): <strong id="diagPitchVal">+0.0°</strong></div>
+                          <div>Roll (Y): <strong id="diagRollVal">+0.0°</strong></div>
+                          <div><strong data-i18n="diagThreshold">Tilt-Schwelle: 20.0° (Deadzone 3°)</strong></div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="wb-group-box">
+                      <div class="wb-step-header">
+                        <div class="wb-step-title">
+                          <span class="wb-step-num">BLE / C6</span>
+                          <span data-i18n="diagBleTitle">CO-PROZESSOR &amp; DUAL-SLOT BONDS</span>
+                        </div>
+                      </div>
+                      <div style="font-size: 11.5px; line-height: 1.55;">
+                        <div>Bridge: <strong id="diagBridgeStatus">SDIO 4-Bit @ 40 MHz (ESP-Hosted v2.12.9)</strong></div>
+                        <div>Slot 1 (Quest 3): <strong>BONDED • 133 Hz HOGP</strong></div>
+                        <div>Slot 2 (PC / Android): <strong>READY (Dynamic MAC Salt)</strong></div>
+                        <div style="margin-top: 6px;">
+                          <button type="button" id="btnSimMacRoll" class="wb-btn" data-i18n="diagMacRollBtn">SIMULATE MAC-SALT ROLL</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- VIEW C: ROM DRAWER / FIRMWARE OVERVIEW TABLE -->
+                <div id="viewVault" class="wb-win-body" style="display: none;">
+                  <div class="wb-group-box">
+                    <div class="wb-step-header">
+                      <div class="wb-step-title">
+                        <span class="wb-step-num">DF0:ROMS</span>
+                        <span data-i18n="vaultTitle">KOMPLETTES FIRMWARE-VERZEICHNIS (MOCK-MANIFEST)</span>
+                      </div>
+                      <span class="wb-step-hint" data-i18n="vaultHint">Klicke auf „Laden“, um ein Image in den FlashMaster zu übernehmen</span>
+                    </div>
+                    <table class="rom-table">
+                      <thead>
+                        <tr>
+                          <th data-i18n="thHardware">Hardware</th>
+                          <th data-i18n="thChannel">Kanal</th>
+                          <th data-i18n="thVersion">Version</th>
+                          <th data-i18n="thSizeBaud">Größe / Baud</th>
+                          <th data-i18n="thAction">Aktion</th>
+                        </tr>
+                      </thead>
+                      <tbody id="romVaultTableBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- VIEW D: README / ARCHITECTURE & JUMPER HELP -->
+                <div id="viewInfo" class="wb-win-body" style="display: none;">
+                  <div class="wb-group-box" style="line-height: 1.55; font-size: 12px;">
+                    <div class="wb-step-header">
+                      <div class="wb-step-title">
+                        <span class="wb-step-num">README</span>
+                        <span data-i18n="readmeTitle">SCHNELLHILFE: WEBSERIAL, BOOTLOADER &amp; DEPLOYMENT</span>
+                      </div>
+                    </div>
+                    <div id="readmeContentBody"></div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- ============================================================
+                   RIGHT / INTELLIGENT EXPANDABLE AMIGASHELL (CLI + UART)
+                   ============================================================ -->
+              <aside id="amigaShellWindow" class="wb-window wb-terminal-window" aria-label="AmigaShell CLI und UART Terminal">
+                <div class="wb-win-titlebar">
+                  <span class="wb-win-title-text" data-i18n="shellTitle">CON:AmigaShell — UART &amp; CLI</span>
+                  <div class="wb-win-stripes" aria-hidden="true"></div>
+                  <div class="wb-win-gadgets">
+                    <button type="button" id="btnShellExpand" class="wb-gadget-btn" title="Terminal intelligent vergrößern / Standardgröße">[GROSS]</button>
+                    <button type="button" id="btnShellClear" class="wb-gadget-btn" data-i18n="shellClear" title="Terminal leeren">[CLR]</button>
+                    <button type="button" id="btnShellMinimize" class="wb-gadget-btn" data-i18n="shellMin" title="Terminal als Icon minimieren">[_]</button>
+                  </div>
+                </div>
+
+                <div class="amiga-shell-toolbar">
+                  <span id="shellConnLabel">UART: STANDBY (WEBSERIAL)</span>
+                  <span id="shellModeHint" data-i18n="shellModeHint">Klicke Befehle unten oder tippe `/help`</span>
+                </div>
+
+                <div id="amigaShellOutput" class="amiga-shell-output" role="log" aria-live="polite"></div>
+
+                <!-- Interactive Clickable Modern Terminal Prompts -->
+                <div class="amiga-shell-prompts">
+                  <button type="button" class="shell-prompt-chip" data-shell-cmd="/help">[/help]</button>
+                  <button type="button" class="shell-prompt-chip" data-shell-cmd="/version">[/version]</button>
+                  <button type="button" class="shell-prompt-chip" data-shell-cmd="/sysinfo">[/sysinfo]</button>
+                </div>
+
+                <form id="amigaShellForm" class="amiga-shell-inputbar" autocomplete="off">
+                  <span class="shell-prompt-prefix">1.DF0:PBWZ&gt;</span>
+                  <input
+                    id="amigaShellInput"
+                    class="shell-cmd-input"
+                    type="text"
+                    data-i18n-placeholder="shellPlaceholder"
+                    placeholder="Befehl eingeben (z.B. /help, /version, /sysinfo)..."
+                    aria-label="AmigaShell Befehlseingabe"
+                  />
+                </form>
+              </aside>
+
+              <!-- ============================================================
+                   RIGHT / HIDDEN CTF ADMIN PANEL (SHARES AMIGASHELL SLOT & SIZE)
+                   ============================================================ -->
+              <aside id="adminPanelWindow" class="wb-window wb-admin-window" aria-label="PBWZ Projects JSON Admin Panel" style="display: none;">
+                <div class="wb-win-titlebar admin-titlebar">
+                  <span class="wb-win-title-text">ADMIN:data/projects.json — LIVE TILE EDITOR</span>
+                  <div class="wb-win-stripes" aria-hidden="true"></div>
+                  <div class="wb-win-gadgets">
+                    <button type="button" id="btnAdminExpand" class="wb-gadget-btn" title="Admin-Fenster / Terminal vergrößern / Standardgröße">[GROSS]</button>
+                    <button type="button" id="btnAdminClose" class="wb-gadget-btn admin-close-btn" title="Admin-Panel schließen und zu AmigaShell zurück">[×]</button>
+                  </div>
+                </div>
+
+                <div class="admin-ctf-banner">
+                  <div><strong>★ CTF UNLOCKED:</strong> Nice job tricking the gate — but to save changes to <code>data/projects.json</code>,</div>
+                  <div>clone this repo from GitHub and host it locally (Netlify deployment is strictly read-only).</div>
+                </div>
+
+                <div class="admin-github-import-strip">
+                  <span class="admin-github-import-label">Import project config from Github</span>
+                  <button type="button" id="btnOpenGithubImport" class="wb-gadget-btn admin-github-import-btn" title="One-time import of ./FIRMWARE/platform-info.json from GitHub">⬇ IMPORT</button>
+                </div>
+
+                <div class="admin-status-strip">
+                  <span id="adminModeBadge" class="admin-mode-badge is-readonly">CHECK SERVER...</span>
+                  <span id="adminSaveStatus" class="admin-save-status">Live preview active on left window</span>
+                </div>
+
+                <div class="admin-scroll-body">
+                  <!-- Project Selector + Action Row -->
+                  <div class="admin-toolbar-row">
+                    <select id="adminProjectSelect" class="wb-select admin-select" aria-label="Projekt zum Bearbeiten wählen"></select>
+                    <button type="button" id="btnAdminAdd" class="wb-gadget-btn admin-action-btn" title="Neues Projekt anlegen">+ ADD</button>
+                    <button type="button" id="btnAdminDelete" class="wb-gadget-btn admin-action-btn is-danger" title="Ausgewähltes Projekt löschen">DEL</button>
+                  </div>
+
+                  <div class="admin-form-grid">
+                    <label class="admin-field">
+                      <span>Project ID (Slug)</span>
+                      <input type="text" id="admId" class="admin-input" placeholder="e.g. pbwz26-p4" />
+                    </label>
+                    <label class="admin-field">
+                      <span>Title (Tile Heading)</span>
+                      <input type="text" id="admName" class="admin-input" placeholder="e.g. PBWZ-26 / P4" />
+                    </label>
+
+                    <label class="admin-field">
+                      <span>Platform Badge Text</span>
+                      <input type="text" id="admShortChip" class="admin-input" placeholder="e.g. ESP32-P4" />
+                    </label>
+                    <label class="admin-field">
+                      <span>Chip-ID (SoC Target)</span>
+                      <select id="admChipId" class="wb-select admin-input-select"></select>
+                    </label>
+
+                    <label class="admin-field admin-span-2">
+                      <span class="admin-label-split">
+                        <span>Short Description (EN, single string)</span>
+                        <em id="admSummaryCount">0 / 90</em>
+                      </span>
+                      <input type="text" id="admSummary" class="admin-input" maxlength="90" placeholder="Short English tile description..." />
+                    </label>
+
+                    <label class="admin-field admin-span-2">
+                      <span>Architecture Subtitle (Step 2 hint)</span>
+                      <input type="text" id="admArch" class="admin-input" placeholder="e.g. RISC-V Dual-Core @ 400 MHz..." />
+                    </label>
+
+                    <label class="admin-field admin-span-2">
+                      <span>GitHub Project Link (Step 4 &amp; Import URL)</span>
+                      <input type="text" id="admGithubUrl" class="admin-input" placeholder="https://github.com/VR-addicted/..." />
+                    </label>
+
+                    <div class="admin-field admin-span-2">
+                      <span class="admin-label-split">
+                        <span>Image Path (local or http/https URL)</span>
+                        <button type="button" id="btnAdminImgReload" class="admin-mini-btn" title="Bild neu laden">↻ RELOAD</button>
+                      </span>
+                      <div class="admin-img-row">
+                        <input type="text" id="admImage" class="admin-input" placeholder="https://cdn.jsdelivr.net/gh/.../FIRMWARE/tile-gfx.jpg" />
+                        <label class="wb-gadget-btn admin-upload-btn" title="Lokales Bild hochladen (nur lokal)">
+                          UPLOAD
+                          <input type="file" id="admImageUpload" accept="image/jpeg,image/png,image/webp,image/gif" hidden />
+                        </label>
+                      </div>
+                    </div>
+
+                    <label class="admin-field">
+                      <span>Release Label (Tile Badge)</span>
+                      <select id="admChannel" class="wb-select admin-input-select">
+                        <option value="stable">STABLE RELEASE</option>
+                        <option value="beta">BETA / TEST-LAB (Tile Badge)</option>
+                      </select>
+                    </label>
+                    <label class="admin-field">
+                      <span>Default Baudrate</span>
+                      <select id="admBaud" class="wb-select admin-input-select"></select>
+                    </label>
+
+                    <label class="admin-field admin-span-2">
+                      <span>Firmware Path / CDN URL (./FIRMWARE/firmware.bin)</span>
+                      <input type="text" id="admFirmwarePath" class="admin-input" placeholder="https://cdn.jsdelivr.net/gh/VR-addicted/.../FIRMWARE/firmware.bin" />
+                    </label>
+
+                    <label class="admin-field admin-span-2">
+                      <span>Mock Port</span>
+                      <input type="text" id="admMockPort" class="admin-input" placeholder="COM7 (USB JTAG/Serial)" />
+                    </label>
+
+                    <label class="admin-field">
+                      <span>IMU / Sensor Info</span>
+                      <input type="text" id="admImu" class="admin-input" placeholder="QMI8658 @ 0x6B" />
+                    </label>
+                    <label class="admin-field">
+                      <span>Bridge / Radio Info</span>
+                      <input type="text" id="admBridge" class="admin-input" placeholder="BLE HOGP / SDIO" />
+                    </label>
+
+                    <label class="admin-field admin-span-2">
+                      <span>Mock MAC Address</span>
+                      <input type="text" id="admMockMac" class="admin-input" placeholder="48:CA:43:A1:26:04" />
+                    </label>
+                  </div>
+
+                  <!-- Live Tile Preview inside Admin Panel (click image or reload icon to refresh) -->
+                  <div class="admin-preview-box">
+                    <div class="admin-preview-header">
+                      <span>TILE PREVIEW (Click image to reload)</span>
+                      <button type="button" id="btnAdminPreviewReload" class="admin-mini-btn" title="Vorschau-Bild neu laden">↻</button>
+                    </div>
+                    <div class="admin-preview-stage">
+                      <div id="adminPreviewCard" class="controller-card is-selected admin-preview-card" title="Klicken zum Bild-Reload">
+                        <div class="controller-thumb-wrap">
+                          <img id="adminPreviewImg" src="" alt="Tile Preview" />
+                          <div class="controller-tag-cluster">
+                            <span id="adminPreviewChip" class="controller-chip-tag">ESP32</span>
+                            <span id="adminPreviewBeta" class="controller-beta-tag" style="display: none;">BETA</span>
+                          </div>
+                          <span class="controller-sel-check">ACTIVE</span>
+                        </div>
+                        <div id="adminPreviewTitle" class="controller-card-title">Project Name</div>
+                        <div id="adminPreviewSummary" class="controller-card-meta">Description</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Bottom Action Footer -->
+                <div class="admin-footer-bar">
+                  <button type="button" id="btnAdminSave" class="wb-btn admin-btn-save">💾 SAVE JSON</button>
+                  <button type="button" id="btnAdminDownload" class="wb-btn" title="Backup als projects.json herunterladen">⬇ DOWNLOAD JSON</button>
+                  <button type="button" id="btnAdminReloadFile" class="wb-btn" title="data/projects.json neu einlesen">↻ RELOAD</button>
+                </div>
+              </aside>
+            </div>
+
+            <!-- Minimized Terminal Bottom Ticker (visible only when AmigaShell is minimized) -->
+            <div id="minimizedShellBar" class="wb-minimized-ticker" title="Klicken zum Wiederherstellen der AmigaShell">
+              <span id="minimizedShellLastLine">1.DF0:PBWZ&gt; AmigaShell im Hintergrund aktiv — Klicken zum Öffnen</span>
+              <strong data-i18n="shellMinOpen">[▲ AMIGASHELL ÖFFNEN]</strong>
+            </div>
+          </div>
+
+          <!-- CRT Glass Highlight & Optional Scanlines Overlay -->
+          <div class="crt-glass-overlay" aria-hidden="true"></div>
+
+          <!-- Hidden CTF Hacker Matrix Password Popup (triggered by Commodore rainbow stripes) -->
+          <div id="ctfAuthModal" class="ctf-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ctfModalTitle" style="display: none;">
+            <canvas id="ctfMatrixCanvas" class="ctf-matrix-canvas" aria-hidden="true"></canvas>
+            <div class="ctf-dialog-box">
+              <div class="ctf-dialog-header">
+                <span id="ctfModalTitle">&gt;_ ROOT_ACCESS :: PBWZ_CONFIG_GATE</span>
+                <button type="button" id="btnCtfClose" class="ctf-close-btn" aria-label="Close">[X]</button>
+              </div>
+              <div class="ctf-dialog-body">
+                <p class="ctf-term-line">[SYS] Hidden diagnostic partition detected.</p>
+                <p class="ctf-term-line ctf-dim">[SEC] Key cipher: EOR #$2B • Enter passphrase:</p>
+                <form id="ctfAuthForm" autocomplete="off">
+                  <div class="ctf-input-row">
+                    <span class="ctf-prompt">KEY&gt;</span>
+                    <input id="ctfPassInput" type="password" class="ctf-pass-input" placeholder="enter passphrase..." spellcheck="false" />
+                  </div>
+                  <div id="ctfErrorMsg" class="ctf-error-msg" aria-live="polite"></div>
+                  <div class="ctf-btn-row">
+                    <button type="submit" class="ctf-action-btn">[ AUTHENTICATE ]</button>
+                    <button type="button" id="btnCtfCancel" class="ctf-action-btn is-muted">[ ABORT ]</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <!-- Admin One-Time GitHub platform-info.json Import Overlay Box -->
+          <div id="githubImportModal" class="wb-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ghImportModalTitle" style="display: none;">
+            <div class="wb-window wb-import-dialog">
+              <div class="wb-win-titlebar admin-titlebar">
+                <span id="ghImportModalTitle" class="wb-win-title-text">IMPORT PROJECT CONFIG FROM GITHUB</span>
+                <div class="wb-win-stripes" aria-hidden="true"></div>
+                <div class="wb-win-gadgets">
+                  <button type="button" id="btnGhImportClose" class="wb-gadget-btn admin-close-btn" aria-label="Close">[×]</button>
+                </div>
+              </div>
+              <form id="ghImportForm" class="wb-import-dialog-body" autocomplete="off">
+                <div class="wb-import-hint">
+                  Enter the GitHub project link below. Clicking <strong>IMPORT</strong> fetches <code>./FIRMWARE/platform-info.json</code> <strong>once</strong> (no continuous sync), imports the hardware &amp; partition parameters into the local project config, and updates the Admin Panel fields so you can freely edit and save them afterwards.
+                </div>
+                <label class="admin-field">
+                  <span>Project GitHub Link (Repo root or branch link e.g. .../tree/beta)</span>
+                  <input id="ghImportUrlInput" type="text" class="admin-input wb-import-url-input" placeholder="https://github.com/VR-addicted/PINBALL-WIZARD-26-GAMEPAD" spellcheck="false" />
+                </label>
+                <div class="wb-import-channel-row">
+                  <span>Release Label:</span>
+                  <label class="wb-radio-pill">
+                    <input type="radio" name="ghImportChannel" id="ghImportChanStable" value="stable" checked />
+                    <span>STABLE</span>
+                  </label>
+                  <label class="wb-radio-pill">
+                    <input type="radio" name="ghImportChannel" id="ghImportChanBeta" value="beta" />
+                    <span>BETA (Shows BETA Badge)</span>
+                  </label>
+                </div>
+                <div id="ghImportStatusMsg" class="wb-import-status" aria-live="polite"></div>
+                <div class="wb-import-btn-row">
+                  <button type="submit" id="btnGhImportRun" class="wb-btn admin-btn-save">⬇ IMPORT</button>
+                  <button type="button" id="btnGhImportCancel" class="wb-btn">CANCEL</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lower Monitor Bezel Chin (Commodore 1084S Badge & Hardware Buttons) -->
+      <footer class="monitor-chin">
+        <div class="commodore-badge">
+          <span class="c-chickenhead">C= COMMODORE</span>
+          <button type="button" id="btnEasterEggStripes" class="amiga-rainbow-ticks" aria-label="Commodore color stripes" title="">
+            <span></span><span></span><span></span><span></span><span></span>
+          </button>
+          <span class="badge-model">AMIGA 1084S-P4</span>
+        </div>
+
+        <div class="monitor-controls">
+          <button type="button" id="btnToggleScanlines" class="hw-bezel-btn is-pressed" title="CRT Scanlines ein-/ausschalten">SCANLINES</button>
+          <button type="button" id="btnBezelTheme" class="hw-bezel-btn" title="Workbench 1.3 / 2.0 Farbschema wechseln">WB PALETTE</button>
+          <div class="monitor-power-cluster">
+            <div id="monitorPowerLed" class="monitor-led" title="Monitor Power LED"></div>
+            <button type="button" id="btnMonitorPower" class="hw-bezel-btn" title="Monitor Standby ein/aus">POWER</button>
+          </div>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ====================================================================
+         FOREGROUND AMIGA 500 / 1200 REAR WEDGE HOUSING RIDGE (3D PERSPECTIVE)
+         ==================================================================== -->
+    <section class="amiga-wedge-rear" aria-label="Hintere Gehäusekante des Amiga Computers">
+      <div class="amiga-emboss-label">
+        <span class="amiga-emboss-title">A M I G A  5 0 0 / P 4</span>
+        <span class="amiga-emboss-sub">PBWZ HARDWARE INTERFACE</span>
+      </div>
+
+      <!-- Authentic Molded Vertical Cooling Louvers along Rear Top Deck -->
+      <div class="amiga-louvers-wrap" aria-hidden="true">
+        <svg class="amiga-louvers-svg" viewBox="0 0 680 22" preserveAspectRatio="none">
+          <g fill="#6d6656" stroke="#ece5d3" stroke-width="0.8">
+            <rect x="4" y="2" width="5" height="18" rx="1"/><rect x="18" y="2" width="5" height="18" rx="1"/>
+            <rect x="32" y="2" width="5" height="18" rx="1"/><rect x="46" y="2" width="5" height="18" rx="1"/>
+            <rect x="60" y="2" width="5" height="18" rx="1"/><rect x="74" y="2" width="5" height="18" rx="1"/>
+            <rect x="88" y="2" width="5" height="18" rx="1"/><rect x="102" y="2" width="5" height="18" rx="1"/>
+            <rect x="116" y="2" width="5" height="18" rx="1"/><rect x="130" y="2" width="5" height="18" rx="1"/>
+            <rect x="144" y="2" width="5" height="18" rx="1"/><rect x="158" y="2" width="5" height="18" rx="1"/>
+            <rect x="172" y="2" width="5" height="18" rx="1"/><rect x="186" y="2" width="5" height="18" rx="1"/>
+            <rect x="200" y="2" width="5" height="18" rx="1"/><rect x="214" y="2" width="5" height="18" rx="1"/>
+            <rect x="228" y="2" width="5" height="18" rx="1"/><rect x="242" y="2" width="5" height="18" rx="1"/>
+            <rect x="256" y="2" width="5" height="18" rx="1"/><rect x="270" y="2" width="5" height="18" rx="1"/>
+            <rect x="284" y="2" width="5" height="18" rx="1"/><rect x="298" y="2" width="5" height="18" rx="1"/>
+            <rect x="312" y="2" width="5" height="18" rx="1"/><rect x="326" y="2" width="5" height="18" rx="1"/>
+            <rect x="340" y="2" width="5" height="18" rx="1"/><rect x="354" y="2" width="5" height="18" rx="1"/>
+            <rect x="368" y="2" width="5" height="18" rx="1"/><rect x="382" y="2" width="5" height="18" rx="1"/>
+            <rect x="396" y="2" width="5" height="18" rx="1"/><rect x="410" y="2" width="5" height="18" rx="1"/>
+            <rect x="424" y="2" width="5" height="18" rx="1"/><rect x="438" y="2" width="5" height="18" rx="1"/>
+            <rect x="452" y="2" width="5" height="18" rx="1"/><rect x="466" y="2" width="5" height="18" rx="1"/>
+            <rect x="480" y="2" width="5" height="18" rx="1"/><rect x="494" y="2" width="5" height="18" rx="1"/>
+            <rect x="508" y="2" width="5" height="18" rx="1"/><rect x="522" y="2" width="5" height="18" rx="1"/>
+            <rect x="536" y="2" width="5" height="18" rx="1"/><rect x="550" y="2" width="5" height="18" rx="1"/>
+            <rect x="564" y="2" width="5" height="18" rx="1"/><rect x="578" y="2" width="5" height="18" rx="1"/>
+            <rect x="592" y="2" width="5" height="18" rx="1"/><rect x="606" y="2" width="5" height="18" rx="1"/>
+            <rect x="620" y="2" width="5" height="18" rx="1"/><rect x="634" y="2" width="5" height="18" rx="1"/>
+            <rect x="648" y="2" width="5" height="18" rx="1"/><rect x="662" y="2" width="5" height="18" rx="1"/>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Authentic Recessed Amiga POWER & DRIVE Status LEDs -->
+      <div class="amiga-case-leds">
+        <div class="case-led-group">
+          <span class="case-led-label">POWER</span>
+          <div id="amigaPowerLed" class="case-led-bar led-power"></div>
+        </div>
+        <div class="case-led-group">
+          <span class="case-led-label">DRIVE / TX</span>
+          <div id="amigaDriveLed" class="case-led-bar led-drive"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

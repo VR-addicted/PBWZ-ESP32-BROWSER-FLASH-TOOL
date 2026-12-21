@@ -1,0 +1,45 @@
+# AI Agent & Local Directive Files
+agents.md
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+.agents/
+.cursor/
+.cursorrules
+.windsurf/
+.gemini/
+
+# Python Bytecode & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Backups, Logs & Temporary Files
+*.bak
+*.log
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+
+# Environment & Secrets
+.env
+.env.*
+*.pem
+*.key
+
+# IDE & Editor Settings
+.vscode/
+.idea/
+*.sublime-*
+
+# OS Generated Files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+desktop.ini
+.DS_Store
+._*

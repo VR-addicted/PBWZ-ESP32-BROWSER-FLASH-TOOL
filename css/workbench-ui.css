@@ -1,0 +1,1851 @@
+/* ==========================================================================
+   AMIGA WORKBENCH 1.3 / 2.0 HYBRID UI + INTELLIGENT AMIGASHELL TERMINAL
+   ========================================================================== */
+
+/* Default Theme: Workbench 1.3 / Arcade Hybrid (Authentic Royal Blue + Orange) */
+.workbench-os {
+  --wb-desktop-bg: #0055aa;
+  --wb-desktop-pattern: rgba(255, 255, 255, 0.04);
+  --wb-topbar-bg: #ffffff;
+  --wb-topbar-fg: #00387a;
+  --wb-win-bg: #004791;
+  --wb-panel-bg: #003670;
+  --wb-card-bg: #002b59;
+  --wb-text-main: #ffffff;
+  --wb-text-muted: #b8d4f5;
+  --wb-text-dark: #000e24;
+  --wb-accent: #ff8800;
+  --wb-accent-hi: #ffaa33;
+  --wb-bevel-light: #ffffff;
+  --wb-bevel-dark: #001633;
+  --wb-title-bg: #ffffff;
+  --wb-title-fg: #00387a;
+  --wb-title-stripe: #0055aa;
+  --wb-btn-bg: #d9e4f2;
+  --wb-btn-fg: #001633;
+  --wb-term-bg: #070d19;
+  --wb-term-fg: #e6eefc;
+  --wb-ok: #38e567;
+  --wb-warn: #ffb020;
+  --wb-err: #ff4f4f;
+}
+
+/* Alternate Theme: Workbench 2.0 / 3.0 Pro (Classic Amiga Steel Grey & Blue) */
+.workbench-os[data-wb-theme="wb20"] {
+  --wb-desktop-bg: #8d93a1;
+  --wb-desktop-pattern: rgba(0, 0, 0, 0.045);
+  --wb-topbar-bg: #e4e7ee;
+  --wb-topbar-fg: #151922;
+  --wb-win-bg: #b8becb;
+  --wb-panel-bg: #a4abb9;
+  --wb-card-bg: #cdd2dd;
+  --wb-text-main: #11151d;
+  --wb-text-muted: #2d3648;
+  --wb-text-dark: #0c1017;
+  --wb-accent: #e07408;
+  --wb-accent-hi: #ff9224;
+  --wb-bevel-light: #f5f7fb;
+  --wb-bevel-dark: #323846;
+  --wb-title-bg: #4b749f;
+  --wb-title-fg: #ffffff;
+  --wb-title-stripe: #2b4868;
+  --wb-btn-bg: #d6dbe6;
+  --wb-btn-fg: #11151d;
+  --wb-term-bg: #0c1018;
+  --wb-term-fg: #e6edf8;
+}
+
+.workbench-os {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--wb-desktop-bg);
+  background-image: radial-gradient(var(--wb-desktop-pattern) 1px, transparent 0);
+  background-size: 4px 4px;
+  color: var(--wb-text-main);
+  font-size: 13px;
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   1. AMIGA WORKBENCH TOP SCREEN TITLE BAR
+   ========================================================================== */
+.wb-screen-bar {
+  height: 26px;
+  flex: 0 0 26px;
+  background: var(--wb-topbar-bg);
+  color: var(--wb-topbar-fg);
+  border-bottom: 2px solid var(--wb-bevel-dark);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  z-index: 20;
+}
+
+.wb-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.wb-boing-mark {
+  display: inline-grid;
+  grid-template-columns: repeat(2, 6px);
+  grid-template-rows: repeat(2, 6px);
+  border: 1px solid #001633;
+}
+.wb-boing-mark i:nth-child(1),
+.wb-boing-mark i:nth-child(4) { background: #e03426; }
+.wb-boing-mark i:nth-child(2),
+.wb-boing-mark i:nth-child(3) { background: #ffffff; }
+
+.wb-screen-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wb-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Language Flag Switcher Frame in Workbench Titlebar */
+.wb-lang-control {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  flex-shrink: 0;
+}
+
+.wb-lang-btn,
+.wb-lang-caret {
+  appearance: none;
+  cursor: pointer;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 5px;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1;
+  background: var(--wb-btn-bg);
+  color: var(--wb-btn-fg);
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #1b2433;
+  border-bottom: 2px solid #1b2433;
+}
+
+.wb-lang-caret {
+  padding: 2px 4px;
+  border-left: 1px solid #8a95a8;
+  font-size: 8.5px;
+}
+
+.wb-lang-btn:hover,
+.wb-lang-caret:hover {
+  background: var(--wb-accent);
+  color: #000e22;
+}
+
+.wb-lang-flag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #09152b;
+  line-height: 0;
+}
+
+.wb-lang-menu {
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 0;
+  min-width: 152px;
+  background: var(--wb-btn-bg);
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #121a29;
+  border-bottom: 2px solid #121a29;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45);
+  z-index: 60;
+  display: none;
+  flex-direction: column;
+  padding: 2px;
+}
+
+.wb-lang-menu.is-open {
+  display: flex;
+}
+
+.wb-lang-item {
+  appearance: none;
+  cursor: pointer;
+  font-family: inherit;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 7px;
+  font-size: 11px;
+  font-weight: 800;
+  text-align: left;
+  background: transparent;
+  color: #0b1322;
+  border: none;
+}
+
+.wb-lang-item:hover,
+.wb-lang-item.is-active {
+  background: var(--wb-accent);
+  color: #000e22;
+}
+
+.wb-status-chip {
+  padding: 1px 7px;
+  font-size: 11px;
+  font-weight: 800;
+  border: 1px solid var(--wb-bevel-dark);
+  background: #dce5f2;
+  color: #09152b;
+}
+
+.wb-status-chip.is-connected {
+  background: #25c954;
+  color: #041d0b;
+}
+
+.wb-status-chip.is-flashing {
+  background: var(--wb-accent);
+  color: #000e22;
+}
+
+.wb-depth-gadget {
+  width: 18px;
+  height: 16px;
+  background: var(--wb-btn-bg);
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #1b2433;
+  border-bottom: 2px solid #1b2433;
+  position: relative;
+  cursor: pointer;
+}
+.wb-depth-gadget::after {
+  content: "";
+  position: absolute;
+  inset: 2px 3px 3px 2px;
+  border: 1px solid #00224d;
+}
+
+/* ==========================================================================
+   2. DESKTOP WORKSPACE GRID (ICON RAIL + APP WINDOW + INTELLIGENT TERMINAL)
+   ========================================================================== */
+.wb-desktop-area {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1.38fr) minmax(320px, 1fr);
+  gap: 8px;
+  padding: 8px;
+  transition: grid-template-columns 0.22s ease;
+}
+
+/* Mode B: Terminal Intelligently Expanded (keeps Flash/Control panel live!) */
+.wb-desktop-area.layout-term-expanded {
+  grid-template-columns: 84px minmax(310px, 0.78fr) minmax(0, 1.42fr);
+}
+
+/* Mode C: Terminal Minimized to Icon + Bottom Status Ticker */
+.wb-desktop-area.layout-term-minimized {
+  grid-template-columns: 84px minmax(0, 1fr);
+}
+
+.wb-desktop-area.layout-term-minimized .wb-terminal-window {
+  display: none;
+}
+
+/* ==========================================================================
+   3. LEFT WORKBENCH DESKTOP ICON RAIL
+   ========================================================================== */
+.wb-icon-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px 0;
+  overflow-y: auto;
+}
+
+.wb-desk-icon {
+  appearance: none;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--wb-text-main);
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 4px;
+  text-align: center;
+  position: relative;
+}
+
+.wb-desk-icon-box {
+  width: 48px;
+  height: 40px;
+  background: var(--wb-btn-bg);
+  border-top: 2px solid var(--wb-bevel-light);
+  border-left: 2px solid var(--wb-bevel-light);
+  border-right: 2px solid var(--wb-bevel-dark);
+  border-bottom: 2px solid var(--wb-bevel-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
+}
+
+.wb-desk-icon:hover .wb-desk-icon-box {
+  border-color: var(--wb-accent-hi);
+}
+
+.wb-desk-icon.is-active .wb-desk-icon-box {
+  background: var(--wb-accent);
+  border-top-color: var(--wb-bevel-dark);
+  border-left-color: var(--wb-bevel-dark);
+  border-right-color: var(--wb-bevel-light);
+  border-bottom-color: var(--wb-bevel-light);
+}
+
+.wb-desk-icon-label {
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.15;
+  padding: 1px 4px;
+  background: rgba(0, 14, 36, 0.45);
+  color: #ffffff;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.wb-desk-icon.is-active .wb-desk-icon-label {
+  background: var(--wb-accent);
+  color: #000e22;
+  text-shadow: none;
+}
+
+.wb-icon-badge {
+  position: absolute;
+  top: 2px;
+  right: 8px;
+  font-size: 9px;
+  font-weight: 900;
+  padding: 0 4px;
+  background: var(--wb-ok);
+  color: #031f0a;
+  border: 1px solid #001633;
+}
+
+/* ==========================================================================
+   4. AUTHENTIC AMIGA WINDOW CHROME & BEVEL BOXES
+   ========================================================================== */
+.wb-window {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--wb-win-bg);
+  border-top: 2px solid var(--wb-bevel-light);
+  border-left: 2px solid var(--wb-bevel-light);
+  border-right: 2px solid var(--wb-bevel-dark);
+  border-bottom: 2px solid var(--wb-bevel-dark);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+
+.wb-win-titlebar {
+  height: 24px;
+  flex: 0 0 24px;
+  background: var(--wb-title-bg);
+  color: var(--wb-title-fg);
+  border-bottom: 2px solid var(--wb-bevel-dark);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px;
+  font-size: 11.5px;
+  font-weight: 900;
+}
+
+.wb-win-stripes {
+  flex: 1 1 auto;
+  height: 10px;
+  background: repeating-linear-gradient(
+    180deg,
+    var(--wb-title-stripe) 0px,
+    var(--wb-title-stripe) 2px,
+    transparent 2px,
+    transparent 4px
+  );
+  opacity: 0.65;
+  min-width: 16px;
+}
+
+.wb-win-title-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  padding: 0 4px;
+}
+
+.wb-win-gadgets {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.wb-gadget-btn {
+  appearance: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding: 2px 6px;
+  background: var(--wb-btn-bg);
+  color: var(--wb-btn-fg);
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #1b2433;
+  border-bottom: 2px solid #1b2433;
+}
+
+.wb-gadget-btn:hover {
+  background: var(--wb-accent);
+  color: #000e22;
+}
+
+.wb-win-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Custom Retro Scrollbars inside Amiga Windows */
+.wb-win-body::-webkit-scrollbar,
+.amiga-shell-output::-webkit-scrollbar {
+  width: 12px;
+}
+.wb-win-body::-webkit-scrollbar-track,
+.amiga-shell-output::-webkit-scrollbar-track {
+  background: #071226;
+  border-left: 1px solid var(--wb-bevel-light);
+}
+.wb-win-body::-webkit-scrollbar-thumb,
+.amiga-shell-output::-webkit-scrollbar-thumb {
+  background: var(--wb-btn-bg);
+  border: 2px solid #071226;
+}
+
+/* Recessed Oldschool Amiga Bevel Group Box */
+.wb-group-box {
+  background: var(--wb-panel-bg);
+  border-top: 2px solid var(--wb-bevel-dark);
+  border-left: 2px solid var(--wb-bevel-dark);
+  border-right: 2px solid var(--wb-bevel-light);
+  border-bottom: 2px solid var(--wb-bevel-light);
+  padding: 9px 10px;
+}
+
+.wb-step-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding-bottom: 5px;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.25);
+}
+
+.workbench-os[data-wb-theme="wb20"] .wb-step-header {
+  border-bottom-color: rgba(0, 0, 0, 0.25);
+}
+
+.wb-step-title {
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.wb-step-num {
+  display: inline-block;
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding: 1px 6px;
+  background: var(--wb-accent);
+  color: #000e22;
+  font-weight: 900;
+  border: 1px solid #000e22;
+}
+
+.wb-step-hint {
+  font-size: 11px;
+  color: var(--wb-text-muted);
+  text-align: right;
+  min-width: 0;
+}
+
+/* ==========================================================================
+   5. CONTROLLER GRAPHIC SELECTION CARDS (4 VISIBLE + HORIZONTAL SCROLLBAR)
+   ========================================================================== */
+.controller-grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(156px, calc((100% - 24px) / 4));
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 7px;
+  scroll-snap-type: x proximity;
+}
+
+.controller-grid::-webkit-scrollbar {
+  height: 12px;
+}
+
+.controller-grid::-webkit-scrollbar-track {
+  background: #071226;
+  border-top: 1px solid var(--wb-bevel-light);
+}
+
+.controller-grid::-webkit-scrollbar-thumb {
+  background: var(--wb-btn-bg);
+  border: 2px solid #071226;
+}
+
+.controller-grid::-webkit-scrollbar-thumb:hover {
+  background: var(--wb-accent);
+}
+
+.controller-card {
+  appearance: none;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  background: var(--wb-card-bg);
+  color: var(--wb-text-main);
+  border-top: 2px solid var(--wb-bevel-light);
+  border-left: 2px solid var(--wb-bevel-light);
+  border-right: 2px solid var(--wb-bevel-dark);
+  border-bottom: 2px solid var(--wb-bevel-dark);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: relative;
+  transition: transform 0.08s ease;
+}
+
+.controller-card:hover {
+  outline: 2px solid var(--wb-accent-hi);
+  outline-offset: -2px;
+}
+
+.controller-card.is-selected {
+  outline: 3px solid var(--wb-accent);
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 1px #000e22;
+}
+
+.controller-thumb-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9.5;
+  background: #101622;
+  border: 1px solid var(--wb-bevel-dark);
+  overflow: hidden;
+}
+
+.controller-thumb-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: contrast(1.05);
+}
+
+.controller-tag-cluster {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(100% - 8px);
+}
+
+.controller-chip-tag {
+  font-size: 9.5px;
+  font-weight: 900;
+  padding: 1px 5px;
+  background: rgba(7, 13, 25, 0.88);
+  color: #ffb340;
+  border: 1px solid #ff8800;
+  white-space: nowrap;
+}
+
+.controller-beta-tag {
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  padding: 1px 5px;
+  background: #d91c1c;
+  color: #ffffff;
+  border: 1px solid #ff9a9a;
+  box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.65);
+  white-space: nowrap;
+}
+
+.controller-sel-check {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  font-size: 9.5px;
+  font-weight: 900;
+  padding: 1px 5px;
+  background: var(--wb-accent);
+  color: #000e22;
+  display: none;
+}
+
+.controller-card.is-selected .controller-sel-check {
+  display: block;
+}
+
+.controller-card-title {
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.controller-card-meta {
+  font-size: 10.5px;
+  color: var(--wb-text-muted);
+  line-height: 1.25;
+}
+
+/* ==========================================================================
+   6. FIRMWARE CHANNEL, VERSION SELECTOR & FLASH OPTIONS
+   ========================================================================== */
+.fw-controls-grid {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 12px;
+  align-items: center;
+}
+
+.fw-controls-grid > * {
+  min-width: 0;
+}
+
+.wb-desktop-area.layout-term-expanded .fw-controls-grid {
+  grid-template-columns: 1fr;
+}
+
+@media (max-width: 1100px) {
+  .fw-controls-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.wb-channel-tabs {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.wb-btn {
+  appearance: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 5px 11px;
+  background: var(--wb-btn-bg);
+  color: var(--wb-btn-fg);
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #121a29;
+  border-bottom: 2px solid #121a29;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.wb-btn:hover:not(:disabled) {
+  background: #ffffff;
+}
+
+.wb-btn:active:not(:disabled),
+.wb-btn.is-active {
+  background: var(--wb-accent);
+  color: #000e22;
+  border-top-color: #121a29;
+  border-left-color: #121a29;
+  border-right-color: #ffffff;
+  border-bottom-color: #ffffff;
+}
+
+.wb-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.wb-btn.btn-primary-flash {
+  background: var(--wb-accent);
+  color: #000e22;
+  font-size: 12.5px;
+  font-weight: 900;
+  padding: 7px 16px;
+}
+
+.wb-btn.btn-primary-flash:hover:not(:disabled) {
+  background: var(--wb-accent-hi);
+}
+
+.wb-select {
+  width: 100%;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 8px;
+  background: #081226;
+  color: #ffffff;
+  border-top: 2px solid #000814;
+  border-left: 2px solid #000814;
+  border-right: 2px solid var(--wb-bevel-light);
+  border-bottom: 2px solid var(--wb-bevel-light);
+}
+
+/* STABLE / BETA indicator pills in Step 2 (inactive grey pill clickable for Step 1 terminal hint) */
+.wb-btn.wb-chan-indicator {
+  user-select: none;
+}
+
+.wb-btn.wb-chan-indicator.is-active {
+  cursor: default;
+}
+
+.wb-btn.wb-chan-indicator:not(.is-active) {
+  cursor: pointer;
+}
+
+/* Read-only dark-blue version readout box (identical look to old dropdown, without arrow) */
+.wb-version-box {
+  width: 100%;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 9px;
+  background: #081226;
+  color: #ffffff;
+  border-top: 2px solid #000814;
+  border-left: 2px solid #000814;
+  border-right: 2px solid var(--wb-bevel-light);
+  border-bottom: 2px solid var(--wb-bevel-light);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fw-release-box {
+  margin-top: 8px;
+  padding: 7px 9px;
+  background: rgba(5, 12, 25, 0.55);
+  color: #dbe8ff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 11px;
+  line-height: 1.38;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.workbench-os[data-wb-theme="wb20"] .fw-release-box {
+  background: rgba(10, 17, 30, 0.88);
+  color: #e6eefc;
+}
+
+.fw-changelog-scroll {
+  height: 72px;
+  max-height: 72px;
+  overflow-y: auto;
+  padding-right: 5px;
+}
+
+.fw-changelog-scroll::-webkit-scrollbar {
+  width: 9px;
+}
+.fw-changelog-scroll::-webkit-scrollbar-track {
+  background: #060e1f;
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
+}
+.fw-changelog-scroll::-webkit-scrollbar-thumb {
+  background: var(--wb-btn-bg);
+  border: 1px solid #060e1f;
+}
+.fw-changelog-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--wb-accent);
+}
+
+.fw-changelog-line {
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 10.5px;
+  line-height: 1.38;
+  color: #dbe8ff;
+  padding: 1px 0;
+  border-bottom: 1px dotted rgba(255, 255, 255, 0.08);
+}
+
+.fw-changelog-line:last-child {
+  border-bottom: none;
+}
+
+.fw-partitions-strip {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 0;
+}
+
+.fw-part-pill {
+  font-size: 10px;
+  padding: 1px 6px;
+  background: #102344;
+  border: 1px solid #4c79bd;
+  color: #ffcf87;
+  white-space: nowrap;
+}
+
+.fw-options-row {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 11.5px;
+}
+
+.wb-checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.wb-checkbox-label input {
+  accent-color: var(--wb-accent);
+  width: 14px;
+  height: 14px;
+}
+
+/* ==========================================================================
+   7. STEP 3: ACTION DECK & SEGMENTED AMIGA COPPER BLOCK PROGRESS BAR
+   ========================================================================== */
+.flash-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.flash-btn-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.port-status-cluster {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.device-ver-box {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 8px;
+  background: #0a1933;
+  color: #ffd089;
+  border: 1px solid #5987cc;
+  white-space: nowrap;
+}
+
+.device-ver-box.is-up-to-date {
+  color: #43ea70;
+  border-color: #35c45d;
+}
+
+.device-ver-box.is-behind {
+  color: #ffb02e;
+  border-color: #ff8800;
+}
+
+.device-ver-box.is-muted {
+  color: #9cb2d4;
+  border-color: #4c648a;
+}
+
+.port-readout-box {
+  font-size: 11px;
+  padding: 4px 8px;
+  background: #070f21;
+  color: #98e6b0;
+  border: 1px solid var(--wb-bevel-light);
+}
+
+.wb-hw-mismatch-banner {
+  margin-bottom: 9px;
+  padding: 6px 9px;
+  background: #5c1313;
+  color: #ffe8e8;
+  border-top: 2px solid #ff7a7a;
+  border-left: 2px solid #ff7a7a;
+  border-right: 2px solid #240404;
+  border-bottom: 2px solid #240404;
+  font-size: 11px;
+  line-height: 1.38;
+}
+
+.wb-hw-mismatch-banner strong {
+  color: #ffbe4d;
+  margin-right: 5px;
+}
+
+.amiga-progress-wrap {
+  margin-top: 9px;
+}
+
+.amiga-progress-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+
+.amiga-progress-track {
+  height: 18px;
+  background: #060c1a;
+  border-top: 2px solid #000000;
+  border-left: 2px solid #000000;
+  border-right: 2px solid var(--wb-bevel-light);
+  border-bottom: 2px solid var(--wb-bevel-light);
+  padding: 2px;
+  position: relative;
+}
+
+.amiga-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: repeating-linear-gradient(
+    90deg,
+    #ff8800 0px,
+    #ffaa22 10px,
+    #060c1a 10px,
+    #060c1a 12px
+  );
+  transition: width 0.12s linear;
+}
+
+/* ==========================================================================
+   8. DIAGSCOPE VIEW (LIVE BUTTONS, 2D GYRO BUBBLE & PINOUT INSPECTOR)
+   ========================================================================== */
+.diag-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.pinball-btn-matrix {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.pin-indicator {
+  padding: 7px 8px;
+  background: #081226;
+  border: 1px solid #486fa8;
+  color: #c8dcf7;
+  font-size: 11px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+}
+
+.pin-indicator.is-pressed {
+  background: var(--wb-accent);
+  color: #000e22;
+  font-weight: 900;
+  border-color: #ffffff;
+}
+
+.gyro-scope-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.gyro-radar {
+  width: 96px;
+  height: 96px;
+  flex: 0 0 96px;
+  background: #060e1d;
+  border: 2px solid #6b93cc;
+  position: relative;
+}
+.gyro-radar::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  border-left: 1px dashed rgba(120, 165, 230, 0.4);
+}
+.gyro-radar::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed rgba(120, 165, 230, 0.4);
+}
+
+.gyro-bubble {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: #ff8800;
+  border: 2px solid #ffffff;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  transition: left 0.08s linear, top 0.08s linear;
+}
+
+/* ==========================================================================
+   9. INTELLIGENT AMIGASHELL (CLI + ASCII UI + INTERACTIVE PROMPTS)
+   ========================================================================== */
+.wb-terminal-window {
+  background: #0a101d;
+}
+
+.amiga-shell-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 8px;
+  background: #121c31;
+  border-bottom: 1px solid #35507d;
+  font-size: 11px;
+  color: #bcd0f0;
+}
+
+.amiga-shell-output {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 11px;
+  background: var(--wb-term-bg);
+  color: var(--wb-term-fg);
+  font-size: 12px;
+  line-height: 1.42;
+  user-select: text;
+}
+
+.shell-line {
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin-bottom: 2px;
+}
+
+.shell-line.t-accent { color: #ff9d2e; }
+.shell-line.t-ok     { color: #43ea70; }
+.shell-line.t-info   { color: #7cb7ff; }
+.shell-line.t-uart   { color: #9ef0d0; }
+.shell-line.t-err    { color: #ff5c5c; }
+.shell-line.t-dim    { color: #7e90ad; }
+.shell-line.t-ascii  { color: #ffae42; line-height: 1.15; font-size: 11px; }
+
+/* Modern Interactive Terminal Prompt Chips inside AmigaShell */
+.amiga-shell-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 6px 8px;
+  background: #0e1729;
+  border-top: 1px solid #2a4168;
+}
+
+.shell-prompt-chip {
+  appearance: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 3px 7px;
+  background: #162847;
+  color: #ffd089;
+  border: 1px solid #4d73ab;
+}
+
+.shell-prompt-chip:hover {
+  background: var(--wb-accent);
+  color: #000e22;
+  border-color: #ffffff;
+}
+
+.amiga-shell-inputbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  background: #050912;
+  border-top: 2px solid #385585;
+}
+
+.shell-prompt-prefix {
+  color: #ff9419;
+  font-weight: 900;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.shell-cmd-input {
+  flex: 1 1 auto;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 12px;
+}
+
+/* Bottom Minimized Terminal Status Bar */
+.wb-minimized-ticker {
+  height: 22px;
+  flex: 0 0 22px;
+  background: #070d19;
+  color: #bcd0f0;
+  border-top: 2px solid var(--wb-bevel-light);
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.wb-minimized-ticker.is-visible {
+  display: flex;
+}
+
+.wb-minimized-ticker:hover {
+  background: #101f3b;
+  color: #ffffff;
+}
+
+/* ROM Vault Table */
+.rom-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+  background: rgba(5, 11, 24, 0.65);
+  color: #eaf2ff;
+}
+.rom-table th,
+.rom-table td {
+  padding: 6px 8px;
+  border: 1px solid #395b8e;
+  text-align: left;
+}
+.rom-table th {
+  background: #10254a;
+  color: #ffb246;
+}
+
+@media (max-width: 960px) {
+  .wb-desktop-area,
+  .wb-desktop-area.layout-term-expanded {
+    grid-template-columns: 74px 1fr;
+    grid-template-rows: 1.15fr 0.85fr;
+  }
+  .wb-icon-rail {
+    grid-row: 1 / span 2;
+  }
+}
+
+/* ==========================================================================
+   10. JSON CONFIG WARNING BANNER & LIVE EDITING PULSE FRAME
+   ========================================================================== */
+.wb-catalog-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  background: #5a1212;
+  color: #ffe3e3;
+  border-bottom: 2px solid #ff5c5c;
+  font-size: 11px;
+  line-height: 1.3;
+  flex-shrink: 0;
+}
+
+.wb-catalog-alert-text strong {
+  color: #ffb340;
+  margin-right: 4px;
+}
+
+/* Blue-Orange pulsing outline on left Flasher window while Admin Panel edits live */
+.wb-window.is-admin-editing {
+  position: relative;
+  animation: adminEditFramePulse 1.8s ease-in-out infinite;
+}
+
+@keyframes adminEditFramePulse {
+  0%, 100% {
+    box-shadow:
+      0 0 0 3px #1c88ff,
+      0 0 18px rgba(28, 136, 255, 0.72),
+      4px 4px 0 rgba(0, 0, 0, 0.35);
+    border-color: #3da0ff;
+  }
+  50% {
+    box-shadow:
+      0 0 0 3px #ff8800,
+      0 0 22px rgba(255, 136, 0, 0.85),
+      4px 4px 0 rgba(0, 0, 0, 0.35);
+    border-color: #ffaa33;
+  }
+}
+
+/* ==========================================================================
+   11. HIDDEN CTF MATRIX PASSWORD POPUP
+   ========================================================================== */
+.ctf-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 88;
+  background: rgba(2, 10, 4, 0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  overflow: hidden;
+}
+
+.ctf-matrix-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+.ctf-dialog-box {
+  position: relative;
+  z-index: 2;
+  width: min(440px, 94%);
+  background: rgba(3, 14, 7, 0.94);
+  border: 2px solid #28f06a;
+  box-shadow:
+    0 0 28px rgba(40, 240, 106, 0.35),
+    inset 0 0 18px rgba(40, 240, 106, 0.12);
+  color: #5dff90;
+  font-family: "Consolas", "Courier New", monospace;
+}
+
+.ctf-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 10px;
+  background: #0a2e16;
+  border-bottom: 1px solid #28f06a;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+  text-shadow: 0 0 8px rgba(40, 240, 106, 0.65);
+}
+
+.ctf-close-btn {
+  appearance: none;
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid #28f06a;
+  color: #5dff90;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 900;
+  padding: 1px 6px;
+}
+
+.ctf-close-btn:hover {
+  background: #28f06a;
+  color: #031208;
+}
+
+.ctf-dialog-body {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ctf-term-line {
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.ctf-term-line.ctf-dim {
+  color: #2eb85c;
+  font-size: 11px;
+}
+
+.ctf-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 7px 9px;
+  background: #010a04;
+  border: 1px solid #28f06a;
+}
+
+.ctf-prompt {
+  font-weight: 900;
+  font-size: 12px;
+  color: #28f06a;
+}
+
+.ctf-pass-input {
+  flex: 1 1 auto;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #9effbc;
+  font-family: inherit;
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+.ctf-error-msg {
+  min-height: 16px;
+  margin-top: 6px;
+  font-size: 11px;
+  color: #ff5b5b;
+  font-weight: 700;
+}
+
+.ctf-btn-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.ctf-action-btn {
+  appearance: none;
+  cursor: pointer;
+  flex: 1 1 0;
+  padding: 7px 10px;
+  background: #0b3a1b;
+  border: 1px solid #28f06a;
+  color: #9effbc;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 900;
+  letter-spacing: 0.7px;
+}
+
+.ctf-action-btn:hover {
+  background: #28f06a;
+  color: #021107;
+  box-shadow: 0 0 12px rgba(40, 240, 106, 0.5);
+}
+
+.ctf-action-btn.is-muted {
+  background: #07160c;
+  border-color: #2b7544;
+  color: #59a874;
+}
+
+.ctf-action-btn.is-muted:hover {
+  background: #173a23;
+  color: #c7ffd9;
+}
+
+/* ==========================================================================
+   12. AMIGA ADMIN PANEL (SHARES RIGHT AMIGASHELL SLOT & SIZE)
+   ========================================================================== */
+.wb-desktop-area.layout-term-minimized .wb-admin-window {
+  display: none !important;
+}
+
+.wb-admin-window {
+  background: #0b1324;
+  color: #eaf2ff;
+}
+
+.admin-titlebar {
+  background: linear-gradient(90deg, #ff8800 0%, #ffb340 48%, #2074d4 100%) !important;
+  color: #041022 !important;
+}
+
+.admin-close-btn:hover {
+  background: #ff4f4f !important;
+  color: #ffffff !important;
+}
+
+.admin-ctf-banner {
+  padding: 6px 9px;
+  background: #081e11;
+  border-bottom: 1px solid #28c95e;
+  color: #82ffa8;
+  font-size: 10.5px;
+  line-height: 1.38;
+  flex-shrink: 0;
+}
+
+.admin-ctf-banner code {
+  color: #ffcf6e;
+  font-weight: 700;
+}
+
+.admin-status-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 9px;
+  background: #111d34;
+  border-bottom: 1px solid #35507d;
+  font-size: 10.5px;
+  flex-shrink: 0;
+}
+
+.admin-mode-badge {
+  padding: 1px 6px;
+  font-weight: 900;
+  font-size: 9.5px;
+  border: 1px solid #000;
+}
+
+.admin-mode-badge.is-writable {
+  background: #2bd965;
+  color: #031f0c;
+}
+
+.admin-mode-badge.is-readonly {
+  background: #ffaa2b;
+  color: #1f1100;
+}
+
+.admin-save-status {
+  color: #b7ccf0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.admin-scroll-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-scroll-body::-webkit-scrollbar {
+  width: 11px;
+}
+.admin-scroll-body::-webkit-scrollbar-track {
+  background: #060d1b;
+}
+.admin-scroll-body::-webkit-scrollbar-thumb {
+  background: #c7d5ec;
+  border: 2px solid #060d1b;
+}
+
+.admin-toolbar-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 5px;
+  align-items: center;
+}
+
+.admin-select {
+  font-size: 11.5px;
+  padding: 4px 6px;
+}
+
+.admin-action-btn {
+  padding: 4px 8px;
+  font-size: 10.5px;
+}
+
+.admin-action-btn.is-danger:hover {
+  background: #ff4f4f;
+  color: #ffffff;
+}
+
+.admin-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 8px;
+}
+
+.admin-span-2 {
+  grid-column: 1 / span 2;
+}
+
+.admin-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 10px;
+  font-weight: 800;
+  color: #9ec0f0;
+  min-width: 0;
+}
+
+.admin-label-split {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.admin-label-split em {
+  font-style: normal;
+  color: #ffbe55;
+  font-size: 9.5px;
+}
+
+.admin-label-split em.is-limit {
+  color: #ff6b6b;
+}
+
+.admin-input,
+.admin-input-select {
+  width: 100%;
+  min-width: 0;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 6px;
+  background: #060c18;
+  color: #ffffff;
+  border-top: 2px solid #01040a;
+  border-left: 2px solid #01040a;
+  border-right: 1px solid #4c73b0;
+  border-bottom: 1px solid #4c73b0;
+  user-select: text;
+}
+
+.admin-input:focus,
+.admin-input-select:focus {
+  outline: 1px solid #ff9419;
+}
+
+.admin-img-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px;
+  align-items: center;
+}
+
+.admin-upload-btn {
+  padding: 4px 8px;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.admin-mini-btn {
+  appearance: none;
+  cursor: pointer;
+  background: #142a4f;
+  color: #ffca73;
+  border: 1px solid #4d78ba;
+  font-family: inherit;
+  font-size: 9.5px;
+  font-weight: 900;
+  padding: 1px 6px;
+}
+
+.admin-mini-btn:hover {
+  background: #ff8800;
+  color: #000e22;
+}
+
+.admin-preview-box {
+  background: #081224;
+  border: 1px solid #3c6096;
+  padding: 7px 8px;
+}
+
+.admin-preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 900;
+  color: #ffb84d;
+  margin-bottom: 6px;
+}
+
+.admin-preview-stage {
+  display: flex;
+  justify-content: center;
+}
+
+.admin-preview-card {
+  width: 210px;
+  max-width: 100%;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.admin-footer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 7px 9px;
+  background: #070e1c;
+  border-top: 2px solid #365280;
+  flex-shrink: 0;
+}
+
+.admin-footer-bar .wb-btn {
+  font-size: 10.5px;
+  padding: 5px 9px;
+  flex: 1 1 auto;
+}
+
+.admin-btn-save {
+  background: #ff8800 !important;
+  color: #000e22 !important;
+  font-weight: 900 !important;
+}
+
+.admin-btn-save:hover:not(:disabled) {
+  background: #ffaa33 !important;
+}
+
+/* ==========================================================================
+   13. STEP 4 PROJECT SUPPORT BOX & GITHUB CONFIG IMPORT OVERLAY
+   ========================================================================== */
+.wb-project-support-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 5px 8px;
+  background: rgba(5, 12, 25, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.workbench-os[data-wb-theme="wb20"] .wb-project-support-body {
+  background: rgba(14, 20, 32, 0.85);
+  color: #eef3fb;
+}
+
+.wb-support-line {
+  font-weight: 800;
+  color: var(--wb-text-main);
+}
+
+.workbench-os[data-wb-theme="wb20"] .wb-support-line {
+  color: #e4ecfa;
+}
+
+.wb-project-git-link {
+  display: inline-block;
+  color: #ffae3b;
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: underline;
+  word-break: break-all;
+}
+
+.wb-project-git-link:hover {
+  color: #ffffff;
+}
+
+.wb-project-git-link.is-empty {
+  color: #8ea5c8;
+  text-decoration: none;
+  pointer-events: none;
+}
+
+/* Admin Panel Top GitHub Import Strip (right below CTF welcome banner) */
+.admin-github-import-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 9px;
+  background: #142646;
+  border-bottom: 1px solid #4873b5;
+  flex-shrink: 0;
+}
+
+.admin-github-import-label {
+  font-size: 11px;
+  font-weight: 900;
+  color: #ffd085;
+  letter-spacing: 0.2px;
+}
+
+.admin-github-import-btn {
+  background: #ff8800 !important;
+  color: #000e22 !important;
+  padding: 3px 9px !important;
+  font-size: 10px !important;
+}
+
+.admin-github-import-btn:hover {
+  background: #ffad42 !important;
+}
+
+/* Amiga Workbench Overlay Modal for One-Time GitHub Config Import */
+.wb-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 86;
+  background: rgba(3, 9, 20, 0.82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.wb-import-dialog {
+  width: min(520px, 95%);
+  background: #0b1426;
+  color: #eaf2ff;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #000b1a;
+  border-bottom: 2px solid #000b1a;
+  box-shadow: 0 0 0 2px #ff8800, 8px 8px 0 rgba(0, 0, 0, 0.55);
+}
+
+.wb-import-dialog-body {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wb-import-hint {
+  font-size: 11px;
+  line-height: 1.45;
+  color: #c2d6f5;
+  background: #071020;
+  border: 1px solid #304e80;
+  padding: 7px 9px;
+}
+
+.wb-import-hint code {
+  color: #ffbe55;
+  font-weight: 700;
+}
+
+.wb-import-url-input {
+  font-size: 12px !important;
+  padding: 6px 8px !important;
+}
+
+.wb-import-channel-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #9ec0f0;
+}
+
+.wb-radio-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  background: #10203d;
+  border: 1px solid #486fa8;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.wb-radio-pill input {
+  accent-color: #ff8800;
+}
+
+.wb-import-status {
+  min-height: 16px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #7cb7ff;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.wb-import-status.is-error {
+  color: #ff6464;
+}
+
+.wb-import-status.is-ok {
+  color: #43ea70;
+}
+
+.wb-import-btn-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 4px;
+}

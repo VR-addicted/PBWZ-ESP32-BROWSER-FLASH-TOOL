@@ -1,0 +1,732 @@
+/* ==========================================================================
+   AMIGA 1084S CRT MONITOR + REAR AMIGA WEDGE CHASSIS + ARCADE COPPER BACKDROP
+   PBWZ Online Flash & Diagnostic Tool
+   ========================================================================== */
+
+:root {
+  /* Amiga Arcade / Copper-List Desk Backdrop */
+  --bg-sky-top: #070b16;
+  --bg-sky-mid: #101b35;
+  --bg-sky-horizon: #1c2c4c;
+  --bg-copper-glow: rgba(232, 122, 20, 0.12);
+  --bg-grid-line: rgba(78, 134, 214, 0.15);
+
+  /* Commodore 1084S / Amiga 500 Warm Beige Plastic Gradients */
+  --bezel-hi: #e5decb;
+  --bezel-face: #cfc7b2;
+  --bezel-mid: #b9b09a;
+  --bezel-low: #968e7a;
+  --bezel-shadow: #686253;
+  --bezel-deep: #3f3b32;
+
+  /* CRT Inner Mask & Glass */
+  --crt-cavity-top: #181a1f;
+  --crt-cavity-bot: #292d35;
+  --crt-glass-border: #0e1014;
+
+  /* Hardware LEDs */
+  --led-power-on: #39e75f;
+  --led-power-glow: rgba(57, 231, 95, 0.65);
+  --led-drive-off: #3a2718;
+  --led-drive-on: #ff9419;
+  --led-drive-glow: rgba(255, 148, 25, 0.8);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-sky-top);
+  font-family: "Consolas", "Lucida Console", "Courier New", monospace;
+  color: #f0f0f0;
+  user-select: none;
+}
+
+/* ==========================================================================
+   1. AMIGA ARCADE / COPPER-LIST SCENE BACKDROP
+   ========================================================================== */
+.arcade-stage {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 10px 18px 0 18px;
+  background:
+    radial-gradient(ellipse 75% 42% at 50% 76%, var(--bg-copper-glow), transparent 70%),
+    linear-gradient(
+      180deg,
+      var(--bg-sky-top) 0%,
+      #0b1327 32%,
+      var(--bg-sky-mid) 62%,
+      var(--bg-sky-horizon) 76%,
+      #0d1424 77%,
+      #080c16 100%
+    );
+  overflow: hidden;
+}
+
+/* Subtle Amiga Copper Bars on the upper horizon */
+.arcade-copper-bars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      transparent 0px,
+      transparent 22px,
+      rgba(90, 145, 230, 0.03) 22px,
+      rgba(90, 145, 230, 0.03) 24px
+    );
+  z-index: 0;
+}
+
+/* Perspective Arcade / Boing Desk Grid Floor */
+.arcade-grid-floor {
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  bottom: 0;
+  height: 26vh;
+  pointer-events: none;
+  z-index: 0;
+  border-top: 1px solid rgba(255, 148, 25, 0.28);
+  background:
+    linear-gradient(180deg, rgba(16, 28, 54, 0.72) 0%, rgba(7, 11, 20, 0.96) 100%),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0px,
+      transparent 62px,
+      var(--bg-grid-line) 62px,
+      var(--bg-grid-line) 63px
+    ),
+    repeating-linear-gradient(
+      180deg,
+      transparent 0px,
+      transparent 24px,
+      rgba(78, 134, 214, 0.11) 24px,
+      rgba(78, 134, 214, 0.11) 25px
+    );
+  transform: perspective(360px) rotateX(48deg);
+  transform-origin: 50% 0%;
+}
+
+/* ==========================================================================
+   2. COMMODORE AMIGA 1084S CRT MONITOR HOUSING (3D BEVELS)
+   ========================================================================== */
+.amiga-monitor {
+  position: relative;
+  z-index: 5;
+  width: min(96.5vw, 1540px);
+  height: calc(100vh - 46px);
+  min-height: 560px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px 16px 10px 10px;
+  padding: 14px 18px 8px 18px;
+  background: linear-gradient(
+    165deg,
+    var(--bezel-hi) 0%,
+    var(--bezel-face) 18%,
+    var(--bezel-mid) 74%,
+    var(--bezel-low) 100%
+  );
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.72),
+    inset 2px 0 3px rgba(255, 255, 255, 0.35),
+    inset -3px -4px 8px rgba(62, 56, 45, 0.55),
+    0 20px 55px rgba(0, 0, 0, 0.82),
+    0 4px 16px rgba(0, 0, 0, 0.6);
+  border: 1px solid #6e6756;
+}
+
+/* Subtle top 3D plastic seam & vent slots on monitor shell */
+.monitor-top-vents {
+  position: absolute;
+  top: 4px;
+  left: 48px;
+  right: 48px;
+  height: 4px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+.monitor-top-vents::before,
+.monitor-top-vents::after {
+  content: "";
+  width: 150px;
+  height: 3px;
+  background: repeating-linear-gradient(
+    90deg,
+    #5f594a 0px,
+    #5f594a 6px,
+    transparent 6px,
+    transparent 10px
+  );
+  border-radius: 1px;
+}
+
+/* Recessed Dark Charcoal CRT Bezel Cavity */
+.crt-cavity {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: linear-gradient(
+    180deg,
+    #17191e 0%,
+    #242830 50%,
+    #2e333c 100%
+  );
+  box-shadow:
+    inset 0 5px 12px rgba(0, 0, 0, 0.9),
+    inset 4px 0 8px rgba(0, 0, 0, 0.7),
+    inset -4px 0 8px rgba(0, 0, 0, 0.7),
+    inset 0 -3px 6px rgba(255, 255, 255, 0.08),
+    0 1px 0 rgba(255, 255, 255, 0.55);
+  border: 2px solid #524d40;
+  display: flex;
+}
+
+/* Actual CRT Phosphor Glass Tube */
+.crt-tube {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0055aa;
+  border: 2px solid var(--crt-glass-border);
+  box-shadow:
+    inset 0 0 28px rgba(0, 0, 0, 0.42),
+    0 0 3px rgba(0, 0, 0, 0.9);
+  transition: filter 0.25s ease, opacity 0.25s ease;
+}
+
+.crt-tube.powered-off {
+  background: #0b0d10 !important;
+}
+
+.crt-tube.powered-off > *:not(.crt-off-dot) {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.crt-off-dot {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0;
+  color: #5c6573;
+  font-size: 13px;
+  letter-spacing: 1.5px;
+}
+
+.crt-tube.powered-off .crt-off-dot {
+  opacity: 1;
+}
+
+/* Subtle CRT Glass Reflection + Optional Scanlines */
+.crt-glass-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 90;
+  border-radius: 11px;
+  background:
+    linear-gradient(
+      125deg,
+      rgba(255, 255, 255, 0.055) 0%,
+      rgba(255, 255, 255, 0.015) 22%,
+      transparent 44%
+    ),
+    radial-gradient(
+      circle at 50% 50%,
+      transparent 68%,
+      rgba(0, 0, 0, 0.24) 100%
+    );
+}
+
+.crt-tube.scanlines-on .crt-glass-overlay::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.13) 2px,
+    rgba(0, 0, 0, 0.13) 3px
+  );
+}
+
+/* ==========================================================================
+   3. MONITOR LOWER CONTROL CHIN (1084S BADGE & HARDWARE CONTROLS)
+   ========================================================================== */
+.monitor-chin {
+  height: 36px;
+  padding: 4px 10px 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.commodore-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 3px 10px;
+  background: linear-gradient(180deg, #27292e 0%, #17181c 100%);
+  border: 1px solid #595346;
+  border-radius: 3px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.c-chickenhead {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 900;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  color: #dcd6c6;
+}
+
+.amiga-rainbow-ticks {
+  appearance: none;
+  background: transparent;
+  border: none;
+  padding: 2px 3px;
+  cursor: pointer;
+  display: inline-flex;
+  gap: 2px;
+  transform: skewX(-18deg);
+  transition: filter 0.16s ease, transform 0.16s ease;
+}
+
+.amiga-rainbow-ticks:hover {
+  filter: brightness(1.32) drop-shadow(0 0 4px rgba(255, 160, 40, 0.65));
+  transform: skewX(-18deg) scale(1.08);
+}
+
+.amiga-rainbow-ticks:focus-visible {
+  outline: 1px dashed #38e567;
+  outline-offset: 2px;
+}
+
+.amiga-rainbow-ticks span {
+  display: block;
+  width: 3px;
+  height: 11px;
+}
+.amiga-rainbow-ticks span:nth-child(1) { background: #e03c28; }
+.amiga-rainbow-ticks span:nth-child(2) { background: #f08c1d; }
+.amiga-rainbow-ticks span:nth-child(3) { background: #e8d025; }
+.amiga-rainbow-ticks span:nth-child(4) { background: #37b34a; }
+.amiga-rainbow-ticks span:nth-child(5) { background: #1c7cd6; }
+
+.badge-model {
+  font-size: 11px;
+  font-weight: 700;
+  color: #b7b1a1;
+  letter-spacing: 1.2px;
+}
+
+/* Monitor Hardware Buttons (Right Chin) */
+.monitor-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hw-bezel-btn {
+  appearance: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: #2b2822;
+  background: linear-gradient(180deg, #ded7c4 0%, #b5ad98 100%);
+  border-top: 1px solid #f4efe2;
+  border-left: 1px solid #ece6d6;
+  border-right: 1px solid #6b6454;
+  border-bottom: 2px solid #595345;
+  border-radius: 3px;
+  padding: 3px 8px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  transition: transform 0.06s ease, background 0.12s ease;
+}
+
+.hw-bezel-btn:hover {
+  background: linear-gradient(180deg, #eae3d2 0%, #c2ba9f 100%);
+}
+
+.hw-bezel-btn:active,
+.hw-bezel-btn.is-pressed {
+  transform: translateY(1px);
+  background: linear-gradient(180deg, #a79f8b 0%, #c5bda8 100%);
+  border-top-color: #6b6454;
+  border-bottom-width: 1px;
+}
+
+.monitor-power-cluster {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 8px;
+  border-left: 1px solid rgba(75, 69, 57, 0.45);
+}
+
+.monitor-led {
+  width: 10px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--led-power-on);
+  box-shadow: 0 0 7px var(--led-power-glow), inset 0 1px 1px rgba(255, 255, 255, 0.6);
+  border: 1px solid #1e3b24;
+}
+
+.monitor-led.is-off {
+  background: #233626;
+  box-shadow: none;
+}
+
+/* ==========================================================================
+   4. FOREGROUND AMIGA 500 / 1200 REAR CASE RIDGE (3D PERSPECTIVE)
+   Only the rear top deck of the Amiga wedge sits in front of the monitor
+   ========================================================================== */
+.amiga-wedge-rear {
+  position: relative;
+  z-index: 15;
+  width: min(86vw, 1260px);
+  height: 44px;
+  margin-top: -8px;
+  border-radius: 9px 9px 0 0;
+  background: linear-gradient(
+    180deg,
+    #ebe4d2 0%,
+    #dad2be 18%,
+    #c7beaa 62%,
+    #9f9784 92%,
+    #7b7464 100%
+  );
+  border-top: 2px solid #f7f3e8;
+  border-left: 2px solid #ded6c2;
+  border-right: 2px solid #7d7666;
+  box-shadow:
+    0 -6px 18px rgba(0, 0, 0, 0.58),
+    0 6px 24px rgba(0, 0, 0, 0.85),
+    inset 0 -4px 6px rgba(60, 55, 45, 0.42);
+  display: grid;
+  grid-template-columns: 190px 1fr 245px;
+  align-items: center;
+  padding: 0 24px;
+  overflow: hidden;
+}
+
+/* Molded vertical seam lines on Amiga top deck */
+.amiga-wedge-rear::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6px;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent 2%,
+    rgba(88, 81, 67, 0.45) 10%,
+    rgba(255, 255, 255, 0.5) 50%,
+    rgba(88, 81, 67, 0.45) 90%,
+    transparent 98%
+  );
+  pointer-events: none;
+}
+
+.amiga-emboss-label {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.amiga-emboss-title {
+  font-size: 11px;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 2px;
+  color: #6b6454;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.78);
+}
+
+.amiga-emboss-sub {
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: #7c7564;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+/* Iconic Amiga Rear Cooling Louvers (SVG container) */
+.amiga-louvers-wrap {
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+}
+
+.amiga-louvers-svg {
+  width: 100%;
+  max-width: 680px;
+  height: 22px;
+}
+
+/* Recessed Amiga Dual Rectangular LEDs (POWER + DRIVE DF0:) */
+.amiga-case-leds {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+}
+
+.case-led-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(88, 82, 68, 0.16);
+  padding: 4px 8px;
+  border-radius: 3px;
+  box-shadow:
+    inset 0 1px 2px rgba(55, 50, 40, 0.45),
+    0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.case-led-label {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  color: #554f42;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.case-led-bar {
+  width: 18px;
+  height: 6px;
+  border-radius: 1px;
+  border: 1px solid #2b2822;
+  transition: background-color 0.06s ease, box-shadow 0.06s ease;
+}
+
+.case-led-bar.led-power {
+  background: var(--led-power-on);
+  box-shadow: 0 0 8px var(--led-power-glow);
+}
+
+.case-led-bar.led-power.is-off {
+  background: #243627;
+  box-shadow: none;
+}
+
+.case-led-bar.led-drive {
+  background: var(--led-drive-off);
+}
+
+.case-led-bar.led-drive.is-active {
+  background: var(--led-drive-on);
+  box-shadow: 0 0 10px var(--led-drive-glow);
+}
+
+/* ==========================================================================
+   5. KICKSTART / SVG 3.5" FLOPPY BOOT SCREEN (INSIDE CRT)
+   ========================================================================== */
+.kickstart-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 70;
+  background: linear-gradient(180deg, #27173b 0%, #1b1d47 55%, #122752 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  color: #e8ecf7;
+  transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+
+.kickstart-screen.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.kickstart-header {
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.kickstart-rom-title {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #ffffff;
+  text-shadow: 2px 2px 0 #090b1c;
+}
+
+.kickstart-rom-sub {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #b8c6e8;
+  letter-spacing: 0.8px;
+}
+
+.kickstart-stage-svg {
+  width: min(460px, 86%);
+  height: auto;
+  max-height: 245px;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55));
+}
+
+/* SVG Floppy Insertion Keyframes */
+.floppy-disk-group {
+  transform: translateY(58px);
+  animation: insertAmigaFloppy 1.35s cubic-bezier(0.22, 0.88, 0.32, 1) 0.2s forwards;
+}
+
+.floppy-shutter-slide {
+  transform: translateX(0);
+  animation: openFloppyShutter 0.45s ease-out 1.35s forwards;
+}
+
+.drive-slot-led {
+  fill: #472d14;
+  animation: blinkSlotLed 0.18s steps(2, end) 1.25s 9 alternate;
+}
+
+@keyframes insertAmigaFloppy {
+  0% {
+    transform: translateY(64px) scale(1.02);
+    opacity: 0.2;
+  }
+  35% {
+    opacity: 1;
+  }
+  82% {
+    transform: translateY(-4px) scale(0.98);
+  }
+  100% {
+    transform: translateY(-14px) scale(0.96);
+    opacity: 1;
+  }
+}
+
+@keyframes openFloppyShutter {
+  to {
+    transform: translateX(-22px);
+  }
+}
+
+@keyframes blinkSlotLed {
+  from { fill: #472d14; }
+  to { fill: #ff9419; }
+}
+
+.kickstart-telemetry {
+  margin-top: 14px;
+  width: min(500px, 92%);
+  background: rgba(8, 12, 28, 0.72);
+  border: 2px solid #6b7eb0;
+  padding: 10px 14px;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5);
+}
+
+.kickstart-track-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ff9f2e;
+  margin-bottom: 6px;
+}
+
+.kickstart-bar-outer {
+  height: 12px;
+  background: #0d1326;
+  border: 1px solid #8ea2d6;
+  padding: 1px;
+}
+
+.kickstart-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: repeating-linear-gradient(
+    90deg,
+    #ff8800 0px,
+    #ff8800 10px,
+    #0d1326 10px,
+    #0d1326 12px
+  );
+  transition: width 0.08s linear;
+}
+
+.kickstart-boot-log {
+  margin-top: 7px;
+  font-size: 11px;
+  color: #ced9f5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kickstart-skip-btn {
+  margin-top: 14px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #ffffff;
+  background: #0055aa;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #001c44;
+  border-bottom: 2px solid #001c44;
+  padding: 5px 14px;
+}
+
+.kickstart-skip-btn:hover {
+  background: #ff8800;
+  color: #000022;
+}
+
+@media (max-height: 700px) {
+  .amiga-monitor {
+    height: calc(100vh - 36px);
+    padding: 9px 12px 6px 12px;
+  }
+  .monitor-chin {
+    height: 30px;
+  }
+  .amiga-wedge-rear {
+    height: 34px;
+  }
+}

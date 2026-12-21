@@ -1,0 +1,226 @@
+{
+  "schemaVersion": 2,
+  "updatedAt": "2026-12-21T03:15:00Z",
+  "projects": [
+    {
+      "id": "pbwz26-p4",
+      "name": "PBWZ-26 / P4",
+      "channel": "stable",
+      "shortChip": "ESP32-P4",
+      "chipId": "ESP32-P4",
+      "arch": "RISC-V Dual-Core @ 400 MHz • 32MB HEX PSRAM • Internal C6 Radio",
+      "summary": "4.3\" MIPI-DSI Touch, QMI8658 1kHz Gyro, Audio & internal C6 radio flash",
+      "imu": "QMI8658 @ 0x6B (1000 Hz)",
+      "bridge": "Internal SDIO 4-Bit @ 40 MHz -> ESP32-C6",
+      "image": "https://cdn.jsdelivr.net/gh/VR-addicted/PINBALL-WIZARD-26-GAMEPAD@main/FIRMWARE/tile-gfx.jpg",
+      "githubUrl": "https://github.com/VR-addicted/PINBALL-WIZARD-26-GAMEPAD",
+      "defaultBaud": 921600,
+      "mockPort": "COM7 (USB JTAG/Serial Debug Unit)",
+      "mockMac": "48:CA:43:A1:26:04",
+      "firmwarePath": "https://cdn.jsdelivr.net/gh/VR-addicted/PINBALL-WIZARD-26-GAMEPAD@main/FIRMWARE/firmware.bin",
+      "firmware": {
+        "id": "pbwz26-p4-v1.262",
+        "version": "v1.262",
+        "versionStyle": "major.build",
+        "date": "2026-12-20",
+        "size": "10.22 MB",
+        "notes": "2026-12-20 05:36:08 | v1.262 | docs: add LEGAL.md [1c44be4]",
+        "partitions": [
+          {
+            "name": "bootloader.bin",
+            "offset": "0x2000",
+            "sizeKB": 23
+          },
+          {
+            "name": "partition-table.bin",
+            "offset": "0x8000",
+            "sizeKB": 3
+          },
+          {
+            "name": "firmware.bin",
+            "offset": "0x10000",
+            "sizeKB": 1225
+          },
+          {
+            "name": "storage.bin",
+            "offset": "0x610000",
+            "sizeKB": 9216
+          }
+        ]
+      }
+    },
+    {
+      "id": "pbwz26-beta",
+      "name": "PBWZ-26 / P4 (BETA)",
+      "channel": "beta",
+      "shortChip": "ESP32-P4",
+      "chipId": "ESP32-P4",
+      "arch": "RISC-V Dual-Core @ 400 MHz • 32MB HEX PSRAM • Internal C6 Radio",
+      "summary": "PBWZ-26 Test-Lab branch with latest experimental features & telemetry",
+      "imu": "QMI8658 @ 0x6B (1000 Hz)",
+      "bridge": "Internal SDIO 4-Bit @ 40 MHz -> ESP32-C6",
+      "image": "https://cdn.jsdelivr.net/gh/VR-addicted/PINBALL-WIZARD-26-GAMEPAD@beta/FIRMWARE/tile-gfx.jpg",
+      "githubUrl": "https://github.com/VR-addicted/PINBALL-WIZARD-26-GAMEPAD/tree/beta",
+      "defaultBaud": 921600,
+      "mockPort": "COM7 (USB JTAG/Serial Debug Unit)",
+      "mockMac": "48:CA:43:A1:26:B4",
+      "firmwarePath": "https://cdn.jsdelivr.net/gh/VR-addicted/PINBALL-WIZARD-26-GAMEPAD@beta/FIRMWARE/firmware.bin",
+      "firmware": {
+        "id": "pbwz26-beta-v1.262",
+        "version": "v1.262",
+        "versionStyle": "major.build",
+        "date": "2026-12-20",
+        "size": "10.22 MB",
+        "notes": "2026-12-20 05:36:08 | v1.262 | docs(beta): add LEGAL.md [044fc51]",
+        "partitions": [
+          {
+            "name": "bootloader.bin",
+            "offset": "0x2000",
+            "sizeKB": 23
+          },
+          {
+            "name": "partition-table.bin",
+            "offset": "0x8000",
+            "sizeKB": 3
+          },
+          {
+            "name": "firmware.bin",
+            "offset": "0x10000",
+            "sizeKB": 1225
+          },
+          {
+            "name": "storage.bin",
+            "offset": "0x610000",
+            "sizeKB": 9216
+          }
+        ]
+      }
+    },
+    {
+      "id": "pbwz-pedal",
+      "name": "PBWZ WIRELESS PEDAL",
+      "channel": "stable",
+      "shortChip": "ESP32 WROOM",
+      "chipId": "ESP32",
+      "arch": "ESP32 Low-Latency Node • ESP-NOW v5 + UDP SoftAP (Magic PB / CRC8 0x31)",
+      "summary": "Wireless ESP NOW foot pedal with wear counter & deep sleep for PBWZ26",
+      "imu": "No Gyro (GPIO 2 Debounced Switch + GPIO 34 Batt ADC)",
+      "bridge": "ESP-NOW 2.4 GHz Direct Peer + UDP SoftAP -> P4 / S3",
+      "image": "https://cdn.jsdelivr.net/gh/VR-addicted/PINBALL-WIZARD-25-PEDAL@main/FIRMWARE/tile-gfx.jpg",
+      "githubUrl": "https://github.com/VR-addicted/PINBALL-WIZARD-25-PEDAL",
+      "defaultBaud": 460800,
+      "mockPort": "COM9 (USB-Serial Pedal Node)",
+      "mockMac": "A0:B7:65:DD:05:11",
+      "firmwarePath": "https://cdn.jsdelivr.net/gh/VR-addicted/PINBALL-WIZARD-25-PEDAL@main/FIRMWARE/firmware.bin",
+      "firmware": {
+        "id": "pbwz-pedal-v1.121",
+        "version": "v1.121",
+        "versionStyle": "major.build",
+        "date": "2026-12-20",
+        "size": "832 KB",
+        "notes": "2026-12-20 07:37:28 | v1.121 | Standardized FIRMWARE bundle with platform-info.json & standalone build counter",
+        "partitions": [
+          {
+            "name": "bootloader.bin",
+            "offset": "0x1000",
+            "sizeKB": 25
+          },
+          {
+            "name": "partition-table.bin",
+            "offset": "0x8000",
+            "sizeKB": 3
+          },
+          {
+            "name": "firmware.bin",
+            "offset": "0x10000",
+            "sizeKB": 804
+          }
+        ]
+      }
+    },
+    {
+      "id": "idry",
+      "name": "iDry",
+      "channel": "stable",
+      "shortChip": "ESP32-S3",
+      "chipId": "ESP32-S3",
+      "arch": "ESP32-S3 Dual-Core @ 240 MHz • 16MB QIO Flash + 8MB OPI PSRAM • e-Ink / TFT",
+      "summary": "Smart grow & dry-box controller with Servo, MQTT & VPD Auto",
+      "imu": "BME280 / SHT31 Dual-Climate + TSL2561 Lux",
+      "bridge": "WiFi WebUI + MQTT + ESP-NOW v5 Master/Slave Mesh",
+      "image": "https://cdn.jsdelivr.net/gh/VR-addicted/iDry@main/FIRMWARE/tile-gfx.jpg",
+      "githubUrl": "https://github.com/VR-addicted/iDry",
+      "defaultBaud": 921600,
+      "mockPort": "COM10 (USB-CDC iDry-26 Controller)",
+      "mockMac": "7C:DF:A1:44:1D:08",
+      "firmwarePath": "https://cdn.jsdelivr.net/gh/VR-addicted/iDry@main/FIRMWARE/firmware.bin",
+      "firmware": {
+        "id": "idry-v1.200",
+        "version": "v1.200",
+        "versionStyle": "major.build",
+        "date": "2026-12-20",
+        "size": "1.54 MB",
+        "notes": "2026-12-20 05:36:09 | v1.200 | bootloop on mqtt loss connction bug fixed [26505d9]",
+        "partitions": [
+          {
+            "name": "bootloader.bin",
+            "offset": "0x0",
+            "sizeKB": 15
+          },
+          {
+            "name": "partition-table.bin",
+            "offset": "0x8000",
+            "sizeKB": 3
+          },
+          {
+            "name": "firmware.bin",
+            "offset": "0x10000",
+            "sizeKB": 1555
+          }
+        ]
+      }
+    },
+    {
+      "id": "g29-bridge",
+      "name": "G29 Bluetooth Bridge",
+      "channel": "stable",
+      "shortChip": "ESP32-S3 DUAL USB",
+      "chipId": "ESP32-S3",
+      "arch": "USB Host HID -> BLE Gamepad Bridge • Force-Feedback & Pedal Mapping",
+      "summary": "Logitech G29 USB wheel to wireless Bluetooth HID / Quest & PC bridge",
+      "imu": "Steering Axis 16-Bit + Shifter + 64B Interrupt-OUT FFB",
+      "bridge": "USB-OTG Host -> Dual-Mode NimBLE HOGP + C&C GATT",
+      "image": "https://cdn.jsdelivr.net/gh/VR-addicted/racingwheel-bluetooth-bridge@main/FIRMWARE/tile-gfx.jpg",
+      "githubUrl": "https://github.com/VR-addicted/racingwheel-bluetooth-bridge",
+      "defaultBaud": 921600,
+      "mockPort": "COM11 (ESP32-S3 USB-UART Bridge)",
+      "mockMac": "B4:8A:0A:29:C2:90",
+      "firmwarePath": "https://cdn.jsdelivr.net/gh/VR-addicted/racingwheel-bluetooth-bridge@main/FIRMWARE/firmware.bin",
+      "firmware": {
+        "id": "g29-v0.1.0-b57",
+        "version": "v0.1.0-b57",
+        "versionStyle": "semver-build",
+        "date": "2026-12-20",
+        "size": "742 KB",
+        "notes": "2026-12-20 07:35:44 | v0.1.0-b57 | Standardized FIRMWARE bundle with platform-info.json & partition-table.bin",
+        "partitions": [
+          {
+            "name": "bootloader.bin",
+            "offset": "0x0",
+            "sizeKB": 18
+          },
+          {
+            "name": "partition-table.bin",
+            "offset": "0x8000",
+            "sizeKB": 3
+          },
+          {
+            "name": "firmware.bin",
+            "offset": "0x20000",
+            "sizeKB": 721
+          }
+        ]
+      }
+    }
+  ]
+}
