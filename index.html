@@ -261,29 +261,103 @@
                       <span id="selectedArchHint" class="wb-step-hint">RISC-V Dual-Core @ 400 MHz</span>
                     </div>
 
-                    <div class="fw-controls-grid">
-                      <div class="wb-channel-tabs" aria-label="Release Channel Indicator">
-                        <span id="btnChanStable" class="wb-btn wb-chan-indicator is-active" data-i18n="btnStable">STABLE RELEASE</span>
-                        <span id="btnChanBeta" class="wb-btn wb-chan-indicator" data-i18n="btnBeta">BETA / TEST-LAB</span>
+                    <div id="step2ProjectPanel">
+                      <div class="fw-controls-grid">
+                        <div class="wb-channel-tabs" aria-label="Release Channel Indicator">
+                          <span id="btnChanStable" class="wb-btn wb-chan-indicator is-active" data-i18n="btnStable">STABLE RELEASE</span>
+                          <span id="btnChanBeta" class="wb-btn wb-chan-indicator" data-i18n="btnBeta">BETA / TEST-LAB</span>
+                        </div>
+                        <div>
+                          <div id="firmwareVersionBox" class="wb-version-box" aria-label="Firmware Version"></div>
+                        </div>
                       </div>
-                      <div>
-                        <div id="firmwareVersionBox" class="wb-version-box" aria-label="Firmware Version"></div>
+
+                      <div id="firmwareDetailsBox" class="fw-release-box">
+                        <!-- Dynamic scrollable last-changes.txt + partition pills -->
+                      </div>
+
+                      <div class="fw-options-row">
+                        <label class="wb-checkbox-label">
+                          <input type="checkbox" id="chkKeepProfiles" checked />
+                          <span data-i18n="chkKeepProfiles">User-Profile &amp; BLE-Bonds behalten (kein Full-Chip-Erase)</span>
+                        </label>
+                        <label class="wb-checkbox-label">
+                          <input type="checkbox" id="chkCustomStub" checked />
+                          <span data-i18n="chkCustomStub">High-Speed Custom JS-Stub aktivieren (921.600 Baud)</span>
+                        </label>
                       </div>
                     </div>
 
-                    <div id="firmwareDetailsBox" class="fw-release-box">
-                      <!-- Dynamic scrollable last-changes.txt + partition pills -->
-                    </div>
+                    <!-- UNIVERSAL ESP32 / ESP8266 FLASHER PANEL (VISIBLE WHEN UNIVERSAL TILE IS SELECTED) -->
+                    <div id="step2UniversalPanel" class="univ-flasher-panel" style="display: none;">
+                      <div class="univ-files-grid">
+                        <div class="univ-file-row">
+                          <span class="univ-file-label">FIRMWARE (.bin)</span>
+                          <label class="wb-btn univ-pick-btn">
+                            LOAD FW
+                            <input type="file" id="univFwFile" accept=".bin,application/octet-stream" hidden />
+                          </label>
+                          <span id="univFwName" class="univ-file-name">no file selected</span>
+                          <input type="text" id="univFwOffset" class="univ-offset-input" value="0x10000" title="Flash Offset (Hex)" aria-label="Firmware Offset" />
+                          <button type="button" id="univFwClear" class="admin-mini-btn univ-clear-btn" title="Clear Firmware">×</button>
+                        </div>
 
-                    <div class="fw-options-row">
-                      <label class="wb-checkbox-label">
-                        <input type="checkbox" id="chkKeepProfiles" checked />
-                        <span data-i18n="chkKeepProfiles">User-Profile &amp; BLE-Bonds behalten (kein Full-Chip-Erase)</span>
-                      </label>
-                      <label class="wb-checkbox-label">
-                        <input type="checkbox" id="chkCustomStub" checked />
-                        <span data-i18n="chkCustomStub">High-Speed Custom JS-Stub aktivieren (921.600 Baud)</span>
-                      </label>
+                        <div class="univ-file-row">
+                          <span class="univ-file-label">BOOTPART / BL</span>
+                          <label class="wb-btn univ-pick-btn">
+                            LOAD BL
+                            <input type="file" id="univBlFile" accept=".bin,application/octet-stream" hidden />
+                          </label>
+                          <span id="univBlName" class="univ-file-name">optional (bootloader.bin)</span>
+                          <input type="text" id="univBlOffset" class="univ-offset-input" value="0x0" title="Bootloader Offset (Hex, e.g. 0x0 / 0x1000 / 0x2000)" aria-label="Bootloader Offset" />
+                          <button type="button" id="univBlClear" class="admin-mini-btn univ-clear-btn" title="Clear Bootloader">×</button>
+                        </div>
+
+                        <div class="univ-file-row">
+                          <span class="univ-file-label">PART TABLE</span>
+                          <label class="wb-btn univ-pick-btn">
+                            LOAD PT
+                            <input type="file" id="univPtFile" accept=".bin,application/octet-stream" hidden />
+                          </label>
+                          <span id="univPtName" class="univ-file-name">std fallback (/std-bin-files/)</span>
+                          <input type="text" id="univPtOffset" class="univ-offset-input" value="0x8000" title="Partition Table Offset (Hex)" aria-label="Partition Table Offset" />
+                          <button type="button" id="univPtClear" class="admin-mini-btn univ-clear-btn" title="Clear Partition Table">×</button>
+                        </div>
+                      </div>
+
+                      <div class="univ-controls-bar">
+                        <label class="univ-baud-label">
+                          <span>BAUD:</span>
+                          <select id="univBaudSelect" class="wb-select univ-baud-select">
+                            <option value="115200">115200</option>
+                            <option value="230400">230400</option>
+                            <option value="460800">460800</option>
+                            <option value="921600" selected>921600</option>
+                            <option value="1500000">1500000</option>
+                          </select>
+                        </label>
+
+                        <label class="wb-checkbox-label">
+                          <input type="checkbox" id="univStubToggle" checked />
+                          <span>JS-Stub ON (High-Speed)</span>
+                        </label>
+
+                        <label class="wb-checkbox-label">
+                          <input type="checkbox" id="univEraseToggle" />
+                          <span>Clear Flash (Erase All)</span>
+                        </label>
+
+                        <label class="wb-checkbox-label" title="Uses integrated /std-bin-files/<chip>/partition-table.bin if no PT file is loaded">
+                          <input type="checkbox" id="univStdPtFallback" checked />
+                          <span>Std Part-Table</span>
+                        </label>
+
+                        <button type="button" id="btnUnivEraseOnly" class="wb-btn univ-erase-btn">ERASE FLASH</button>
+                      </div>
+
+                      <div id="univStatusHint" class="univ-status-hint">
+                        Ready • Select local .bin files above. Supported: ESP8266, ESP32, S2, S3, S31, C2, C3, C5, C6, C61, H2, H4, P4 (rev1 / ECO6+).
+                      </div>
                     </div>
                   </div>
 

@@ -372,6 +372,7 @@ export class WebSerialEspAdapter {
   /* Validate detected ESP hardware against project config + platform-info.json */
   evaluateHardwareCompatibility(target, detectedHw, liveInfo = null) {
     if (!target || !detectedHw) return null;
+    if (target.isUniversalFlasher || target.chipId === "AUTO") return null;
     const reasons = [];
 
     const expectedChip = String(target.chipId || "").trim().toUpperCase();
@@ -1118,6 +1119,207 @@ export class WebSerialEspAdapter {
       this.onDriveActivity(false);
       this.busy = false;
     }
+  }
+
+  /* ========================================================================
+     UNIVERSAL FLASHER: LOCAL BINARY FILES + OPTIONAL STD FALLBACK + ERASE
+     ======================================================================== */
+  async flashLocalBinaries({
+    target,
+    localFiles,
+    baud = 921600,
+    useCustomStub = true,
+    eraseAll = false,
+    useStdPartTableFallback = true,
+    onProgress
+  }) {
+    if (this.busy) return false;
+    this.stopTelemetryStream();
+
+    if (!this.isWebSerialSupported()) {
+      this.onLog(this.t("adapterNoWebSerial"), "t-err");
+      return false;
+    }
+
+    if (!this.connected || !this.port) {
+      const ok = await this.connect(target, useCustomStub, null);
+      if (!ok) return false;
+    }
+
+    const activeBaud = useCustomStub ? (Number(baud) || 921600) : 115200;
+    const chipName = String(this.detectedHw?.chipName || "ESP32-S3").toUpperCase();
+    const isEsp8266 = chipName.includes("8266");
+
+    this.busy = true;
+    try {
+      const fileArray = [];
+      for (const entry of (localFiles || [])) {
+        if (!entry || !entry.bytes || entry.bytes.byteLength === 0) continue;
+        const addr = parseInt(String(entry.offset || "0x10000"), 16);
+        if (!Number.isFinite(addr) || addr < 0) {
+          throw new Error(`Invalid flash offset "${entry.offset}" for ${entry.name}`);
+        }
+        fileArray.push({
+          name: entry.name,
+          offsetStr: `0x${addr.toString(16).toUpperCase()}`,
+          address: addr,
+          data: entry.bytes instanceof Uint8Array ? entry.bytes : new Uint8Array(entry.bytes)
+        });
+      }
+
+      // Optional standard partition table fallback when user did not supply a partition-table.bin (non-ESP8266)
+      const hasPartTable = fileArray.some((f) => /part/i.test(f.name) || f.address === 0x8000);
+      if (!hasPartTable && useStdPartTableFallback && !isEsp8266 && fileArray.length > 0) {
+        const stdSlug = chipIdToStdFolder(chipName);
+        const stdPath = `std-bin-files/${stdSlug}/partition-table.bin`;
+        const stdBytes = await fetchBinaryUrl(stdPath);
+        if (stdBytes) {
+          this.onLog(`[UNIV] Using integrated standard partition table /${stdPath} @ 0x8000 (${Math.round(stdBytes.byteLength / 1024)} KB).`, "t-accent");
+          fileArray.push({
+            name: `partition-table.bin (std:${stdSlug})`,
+            offsetStr: "0x8000",
+            address: 0x8000,
+            data: stdBytes
+          });
+        }
+      }
+
+      if (fileArray.length === 0 && !eraseAll) {
+        throw new Error("Please select at least one .bin file (e.g. firmware.bin) or enable Erase Flash.");
+      }
+
+      fileArray.sort((a, b) => a.address - b.address);
+
+      this.onLog("──────────────────────────────────────────────", "t-dim");
+      this.onLog(
+        `[UNIV-FLASH] Target: ${chipName} • Baud: ${activeBaud} • Stub: ${useCustomStub ? "ON" : "OFF"} • EraseAll: ${eraseAll ? "YES" : "NO"}`,
+        "t-accent"
+      );
+      fileArray.forEach((f) => {
+        this.onLog(`  ├─ ${f.name} @ ${f.offsetStr} (${Math.max(1, Math.round(f.data.byteLength / 1024))} KB)`, "t-info");
+      });
+
+      await this._stopLiveUartRuntime();
+      await sleep(80);
+
+      const transport = new Transport(this.port, false);
+      const loader = new ESPLoader({
+        transport,
+        baudrate: activeBaud,
+        romBaudrate: 115200,
+        terminal: this._createLoaderTerminal()
+      });
+
+      try {
+        onProgress(5, "Syncing ESP Bootloader...");
+        await loader.detectChip("default_reset");
+        if (!loader.secureDownloadMode && loader.chip && typeof loader.chip.postConnect === "function") {
+          await loader.chip.postConnect(loader);
+        }
+
+        if (useCustomStub) {
+          this.onLog(this.t("adapterStubUpload", { baud: activeBaud }), "t-accent");
+          await loader.runStub();
+          if (activeBaud !== 115200) {
+            await loader.changeBaud();
+          }
+          this.onLog(this.t("adapterStubOk"), "t-ok");
+        }
+
+        if (fileArray.length === 0 && eraseAll) {
+          onProgress(35, "Erasing full chip flash...");
+          this.onLog("[UNIV-ERASE] Performing full chip flash erase...", "t-err");
+          await loader.eraseFlash();
+          onProgress(100, "Full flash erase complete.");
+          this.onLog("[UNIV-ERASE] Full chip flash erased successfully.", "t-ok");
+          await this._resetChipToRuntime(loader, transport);
+          return true;
+        }
+
+        if (eraseAll) {
+          this.onLog("[UNIV-ERASE] Full chip erase enabled before writing...", "t-err");
+          onProgress(12, this.t("adapterErasingStage"));
+        }
+
+        const totalAllBytes = fileArray.reduce((sum, f) => sum + f.data.byteLength, 0) || 1;
+        const completedBeforeFile = [];
+        let acc = 0;
+        for (const f of fileArray) {
+          completedBeforeFile.push(acc);
+          acc += f.data.byteLength;
+        }
+
+        await loader.writeFlash({
+          fileArray: fileArray.map((f) => ({ data: f.data, address: f.address })),
+          flashSize: "keep",
+          flashMode: "keep",
+          flashFreq: "keep",
+          eraseAll: Boolean(eraseAll),
+          compress: useCustomStub,
+          calculateMD5Hash: useCustomStub ? (imageBytes) => computeMd5Hex(imageBytes) : undefined,
+          reportProgress: (fileIndex, written, total) => {
+            this.pulseDrive(90);
+            const cur = fileArray[fileIndex];
+            const fileFrac = total > 0 ? Math.min(1, written / total) : 1;
+            const globalBytes = completedBeforeFile[fileIndex] + fileFrac * cur.data.byteLength;
+            const pct = Math.min(99, 15 + Math.round((globalBytes / totalAllBytes) * 84));
+            const filePct = Math.round(fileFrac * 100);
+            onProgress(
+              pct,
+              this.t("adapterFlashingStage", {
+                part: cur.name,
+                offset: cur.offsetStr,
+                pct: filePct
+              })
+            );
+          }
+        });
+
+        onProgress(100, this.t("adapterFlashDone"));
+        this.onLog(this.t("adapterBootReset", { chip: chipName }), "t-accent");
+        await this._resetChipToRuntime(loader, transport);
+      } finally {
+        try {
+          await transport.disconnect();
+        } catch (_) {
+          /* ignore */
+        }
+      }
+
+      this.onLog("[UNIV-FLASH] Local binary flash finished successfully!", "t-ok");
+
+      await sleep(180);
+      const reopened = await this._startLiveUartRuntime();
+      if (reopened) {
+        await this.probeInstalledVersion(target, null);
+      }
+      return true;
+    } catch (err) {
+      this.onLog(`[UNIV-FLASH-ERR] ${err.message || err}`, "t-err");
+      try {
+        if (this.port && this.connected) {
+          await this._startLiveUartRuntime();
+        }
+      } catch (_) {
+        /* ignore */
+      }
+      return false;
+    } finally {
+      this.onDriveActivity(false);
+      this.busy = false;
+    }
+  }
+
+  async eraseFlashOnly({ target, useCustomStub = true, baud = 921600, onProgress }) {
+    return this.flashLocalBinaries({
+      target,
+      localFiles: [],
+      baud,
+      useCustomStub,
+      eraseAll: true,
+      useStdPartTableFallback: false,
+      onProgress
+    });
   }
 
   /* ========================================================================

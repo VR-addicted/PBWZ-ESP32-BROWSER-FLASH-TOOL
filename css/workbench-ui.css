@@ -1849,3 +1849,175 @@
   gap: 8px;
   padding-top: 4px;
 }
+
+/* ==========================================================================
+   14. ESP32 UNIVERSAL FLASHER STEP 2 PANEL & ADMIN DRAG-AND-DROP
+   ========================================================================== */
+.univ-flasher-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.univ-files-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.univ-file-row {
+  display: grid;
+  grid-template-columns: 108px auto minmax(0, 1fr) 78px auto;
+  gap: 6px;
+  align-items: center;
+  padding: 4px 6px;
+  background: rgba(5, 12, 25, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.workbench-os[data-wb-theme="wb20"] .univ-file-row {
+  background: rgba(10, 17, 30, 0.88);
+}
+
+.univ-file-label {
+  font-size: 10.5px;
+  font-weight: 900;
+  color: #ffcf87;
+  white-space: nowrap;
+}
+
+.univ-pick-btn {
+  padding: 3px 8px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.univ-file-name {
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 11px;
+  color: #dbe8ff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.univ-file-name.has-file {
+  color: #43ea70;
+  font-weight: 700;
+}
+
+.univ-offset-input {
+  width: 100%;
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 5px;
+  background: #060c18;
+  color: #ffbe55;
+  border: 1px solid #4c73b0;
+  text-align: center;
+}
+
+.univ-offset-input:focus {
+  outline: 1px solid #ff9419;
+}
+
+.univ-clear-btn {
+  padding: 2px 6px;
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.univ-controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: 11px;
+  padding: 4px 6px;
+  background: rgba(5, 12, 25, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.univ-baud-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 900;
+  font-size: 10.5px;
+  color: #ffcf87;
+}
+
+.univ-baud-select {
+  width: auto;
+  padding: 2px 6px;
+  font-size: 11px;
+}
+
+.univ-erase-btn {
+  margin-left: auto;
+  padding: 3px 9px;
+  font-size: 10.5px;
+  background: #7a1b1b;
+  color: #ffe8e8;
+  border-top-color: #ff8080;
+  border-left-color: #ff8080;
+}
+
+.univ-erase-btn:hover:not(:disabled) {
+  background: #b82525;
+  color: #ffffff;
+}
+
+.univ-status-hint {
+  font-size: 10.5px;
+  color: #b7ccf0;
+  line-height: 1.3;
+  padding: 2px 4px;
+}
+
+/* Admin-only Drag & Drop Reordering for Project Tiles (Index 0 pinned!) */
+.wb-window.is-admin-editing .controller-card:not(.is-pinned-tile) {
+  cursor: grab;
+}
+
+.wb-window.is-admin-editing .controller-card:not(.is-pinned-tile):active {
+  cursor: grabbing;
+}
+
+.wb-window.is-admin-editing .controller-card.is-pinned-tile {
+  cursor: pointer;
+}
+
+.controller-card.is-drag-source {
+  opacity: 0.42;
+  outline: 2px dashed #ff9419;
+}
+
+.controller-card.is-drop-before {
+  box-shadow: inset 5px 0 0 #ff8800, 0 0 10px rgba(255, 136, 0, 0.65);
+}
+
+.controller-card.is-drop-after {
+  box-shadow: inset -5px 0 0 #ff8800, 0 0 10px rgba(255, 136, 0, 0.65);
+}
+
+.controller-pin-tag {
+  font-size: 9px;
+  font-weight: 900;
+  padding: 1px 4px;
+  background: #14366b;
+  color: #9ed0ff;
+  border: 1px solid #4c86db;
+  white-space: nowrap;
+}
+
+@media (max-width: 780px) {
+  .univ-file-row {
+    grid-template-columns: 92px auto minmax(0, 1fr) 68px auto;
+  }
+  .univ-erase-btn {
+    margin-left: 0;
+  }
+}

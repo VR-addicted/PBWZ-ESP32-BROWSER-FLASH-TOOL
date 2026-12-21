@@ -11,6 +11,8 @@ import {
   ESP_CHIP_IDS,
   BAUD_RATES,
   SUMMARY_MAX_LENGTH,
+  UNIVERSAL_FLASHER_ID,
+  isUniversalFlasherProject,
   buildTilePlaceholderSvgDataUri,
   getProjectTileImageCandidates,
   isLocalAssetImage,
@@ -54,6 +56,12 @@ const state = {
   adminWritable: false,
   adminSelectedIndex: 0,
   adminDirty: false,
+  dragSrcIndex: null,
+  universalFiles: {
+    fw: null, // { name, bytes, sizeKB }
+    bl: null,
+    pt: null
+  },
   matrixRaf: null,
   wbTheme: "wb13",       // wb13 | wb20
   scanlines: true,
@@ -107,6 +115,27 @@ const els = {
   btnChanBeta: document.getElementById("btnChanBeta"),
   firmwareVersionBox: document.getElementById("firmwareVersionBox"),
   firmwareDetailsBox: document.getElementById("firmwareDetailsBox"),
+  step2ProjectPanel: document.getElementById("step2ProjectPanel"),
+  step2UniversalPanel: document.getElementById("step2UniversalPanel"),
+  univFwFile: document.getElementById("univFwFile"),
+  univFwName: document.getElementById("univFwName"),
+  univFwOffset: document.getElementById("univFwOffset"),
+  univFwClear: document.getElementById("univFwClear"),
+  univBlFile: document.getElementById("univBlFile"),
+  univBlName: document.getElementById("univBlName"),
+  univBlOffset: document.getElementById("univBlOffset"),
+  univBlClear: document.getElementById("univBlClear"),
+  univPtFile: document.getElementById("univPtFile"),
+  univPtName: document.getElementById("univPtName"),
+  univPtOffset: document.getElementById("univPtOffset"),
+  univPtClear: document.getElementById("univPtClear"),
+  univBaudSelect: document.getElementById("univBaudSelect"),
+  univStubToggle: document.getElementById("univStubToggle"),
+  univEraseToggle: document.getElementById("univEraseToggle"),
+  univStdPtFallback: document.getElementById("univStdPtFallback"),
+  btnUnivEraseOnly: document.getElementById("btnUnivEraseOnly"),
+  univStatusHint: document.getElementById("univStatusHint"),
+
   chkKeepProfiles: document.getElementById("chkKeepProfiles"),
   chkCustomStub: document.getElementById("chkCustomStub"),
 
@@ -537,18 +566,47 @@ function finishBootSequence() {
 /* ==========================================================================
    2. RENDER CONTROLLER CARDS, STEP 2 FLASH OPTIONS & ROM VAULT
    ========================================================================== */
+function clearDropIndicators() {
+  els.controllerGrid.querySelectorAll(".controller-card").forEach((card) => {
+    card.classList.remove("is-drag-source", "is-drop-before", "is-drop-after");
+  });
+}
+
+function updateUniversalStatusHint() {
+  if (!els.univStatusHint) return;
+  const loaded = [];
+  if (state.universalFiles.fw) loaded.push(`FW (${state.universalFiles.fw.sizeKB} KB)`);
+  if (state.universalFiles.bl) loaded.push(`BL (${state.universalFiles.bl.sizeKB} KB)`);
+  if (state.universalFiles.pt) loaded.push(`PT (${state.universalFiles.pt.sizeKB} KB)`);
+
+  const chipInfo = espAdapter.connected && state.detectedHw
+    ? `Connected: ${state.detectedHw.chipName} (${state.detectedHw.flashSizeStr})`
+    : "USB Offline (auto-detect on connect)";
+
+  const fileText = loaded.length > 0
+    ? `Loaded: ${loaded.join(", ")}`
+    : "No .bin files selected yet";
+
+  els.univStatusHint.textContent = `${fileText} • ${chipInfo} • 14 stubs bundled (incl. ESP8266).`;
+}
+
 function renderControllerCards() {
   els.controllerGrid.innerHTML = "";
 
   state.projects.forEach((target, idx) => {
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = `controller-card ${target.id === state.selectedTargetId ? "is-selected" : ""}`;
+    const isPinned = isUniversalFlasherProject(target) || idx === 0 && target.isPinned;
+    btn.className = `controller-card ${target.id === state.selectedTargetId ? "is-selected" : ""}${isPinned ? " is-pinned-tile" : ""}`;
+    btn.dataset.projIndex = String(idx);
+    btn.draggable = Boolean(state.adminOpen && !isPinned);
+
     const safeName = escapeHtml(target.name);
     const safeChip = escapeHtml(target.shortChip || target.chipId || "ESP32");
     const safeSummary = escapeHtml(getTargetSummary(state.lang, target));
     const isBeta = target.channel === "beta";
     const betaTagHtml = isBeta ? `<span class="controller-beta-tag">BETA</span>` : "";
+    const pinTagHtml = state.adminOpen && isPinned ? `<span class="controller-pin-tag">PINNED</span>` : "";
 
     btn.innerHTML = `
       <div class="controller-thumb-wrap">
@@ -556,6 +614,7 @@ function renderControllerCards() {
         <div class="controller-tag-cluster">
           <span class="controller-chip-tag">${safeChip}</span>
           ${betaTagHtml}
+          ${pinTagHtml}
         </div>
         <span class="controller-sel-check">${escapeHtml(t("activeBadge"))}</span>
       </div>
@@ -583,6 +642,82 @@ function renderControllerCards() {
         espAdapter.recheckForTarget(target, state.liveCdnByProjectId[target.id]);
       }
     });
+
+    /* Admin-mode-only drag & drop reordering (index 0 Universal Flasher is locked) */
+    if (state.adminOpen) {
+      if (!isPinned) {
+        btn.addEventListener("dragstart", (e) => {
+          state.dragSrcIndex = idx;
+          btn.classList.add("is-drag-source");
+          e.dataTransfer.effectAllowed = "move";
+          try {
+            e.dataTransfer.setData("text/plain", String(idx));
+          } catch (_) {
+            /* ignore */
+          }
+        });
+
+        btn.addEventListener("dragend", () => {
+          state.dragSrcIndex = null;
+          clearDropIndicators();
+        });
+      }
+
+      btn.addEventListener("dragover", (e) => {
+        if (state.dragSrcIndex === null) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+        clearDropIndicators();
+        if (state.dragSrcIndex !== idx) {
+          if (isPinned) {
+            btn.classList.add("is-drop-after");
+          } else {
+            const rect = btn.getBoundingClientRect();
+            const isAfter = e.clientX > rect.left + rect.width / 2;
+            btn.classList.add(isAfter ? "is-drop-after" : "is-drop-before");
+          }
+        }
+      });
+
+      btn.addEventListener("dragleave", () => {
+        btn.classList.remove("is-drop-before", "is-drop-after");
+      });
+
+      btn.addEventListener("drop", (e) => {
+        e.preventDefault();
+        const fromIdx = state.dragSrcIndex;
+        state.dragSrcIndex = null;
+        clearDropIndicators();
+        if (fromIdx === null || fromIdx <= 0 || fromIdx >= state.projects.length) return;
+
+        let insertIdx;
+        if (isPinned) {
+          insertIdx = 1; // Always keep Universal Flasher pinned at index 0
+        } else {
+          const rect = btn.getBoundingClientRect();
+          const isAfter = e.clientX > rect.left + rect.width / 2;
+          insertIdx = isAfter ? idx + 1 : idx;
+        }
+        if (insertIdx === fromIdx || insertIdx === fromIdx + 1) return;
+
+        const currentEditProj = state.projects[state.adminSelectedIndex];
+        const [moved] = state.projects.splice(fromIdx, 1);
+        const adjustedIdx = fromIdx < insertIdx ? insertIdx - 1 : insertIdx;
+        const clampedIdx = Math.max(1, Math.min(state.projects.length, adjustedIdx));
+        state.projects.splice(clampedIdx, 0, moved);
+
+        const newSelIdx = state.projects.indexOf(currentEditProj);
+        state.adminSelectedIndex = newSelIdx >= 0 ? newSelIdx : 1;
+        state.adminDirty = true;
+
+        renderAdminProjectSelect();
+        renderAllTargetBoundUI();
+        renderRomVaultTable();
+        els.adminSaveStatus.textContent = `Reordered "${moved.name}" -> pos #${clampedIdx + 1} (unsaved *)`;
+        shellPrint(`[ADMIN] Reordered "${moved.name}" to position #${clampedIdx + 1} (save JSON to persist).`, "t-accent");
+      });
+    }
+
     els.controllerGrid.appendChild(btn);
   });
 }
@@ -596,6 +731,12 @@ function renderFirmwareControls() {
   els.diagImuName.textContent = target.imu;
   els.diagBridgeStatus.textContent = target.bridge;
 
+  const isUniv = isUniversalFlasherProject(target);
+  if (els.step2ProjectPanel && els.step2UniversalPanel) {
+    els.step2ProjectPanel.style.display = isUniv ? "none" : "block";
+    els.step2UniversalPanel.style.display = isUniv ? "flex" : "none";
+  }
+
   /* Step 4 Project GitHub Link (independent of platform-info.json availability) */
   if (els.projectGithubLink) {
     const gitUrl = normalizeGithubUrl(target.githubUrl);
@@ -608,6 +749,11 @@ function renderFirmwareControls() {
       els.projectGithubLink.textContent = t("step4NoLink");
       els.projectGithubLink.classList.add("is-empty");
     }
+  }
+
+  if (isUniv) {
+    updateUniversalStatusHint();
+    return;
   }
 
   /* STABLE / BETA indicators (inactive grey pill outputs Step 1 selection hint to AmigaShell on click) */
@@ -880,6 +1026,7 @@ async function openAdminPanel() {
 
   renderAdminProjectSelect();
   populateAdminForm();
+  renderControllerCards();
 
   const srv = await checkLocalAdminServer();
   state.adminWritable = srv.writable;
@@ -905,6 +1052,9 @@ function closeAdminPanel() {
   els.adminPanelWindow.style.display = "none";
   els.amigaShellWindow.style.display = "flex";
   els.mainWbWindow.classList.remove("is-admin-editing");
+  state.dragSrcIndex = null;
+  clearDropIndicators();
+  renderControllerCards();
   shellPrint("[ADMIN] Closed. Returned to AmigaShell.", "t-info");
 }
 
@@ -913,7 +1063,11 @@ function renderAdminProjectSelect() {
   state.projects.forEach((proj, idx) => {
     const opt = document.createElement("option");
     opt.value = String(idx);
-    const chanTag = proj.channel === "beta" ? " [BETA]" : "";
+    const chanTag = isUniversalFlasherProject(proj)
+      ? " [PINNED]"
+      : proj.channel === "beta"
+        ? " [BETA]"
+        : "";
     opt.textContent = `${idx + 1}. ${proj.name}${chanTag} (${proj.chipId || proj.shortChip})`;
     opt.selected = idx === state.adminSelectedIndex;
     els.adminProjectSelect.appendChild(opt);
@@ -941,6 +1095,21 @@ function updateAdminTilePreview(forceReload = false) {
 function populateAdminForm() {
   const proj = state.projects[state.adminSelectedIndex];
   if (!proj) return;
+  const isPinned = isUniversalFlasherProject(proj);
+
+  [
+    els.admId, els.admName, els.admShortChip, els.admChipId,
+    els.admSummary, els.admArch, els.admGithubUrl, els.admImage,
+    els.admChannel, els.admFirmwarePath, els.admBaud, els.admMockPort,
+    els.admImu, els.admBridge, els.admMockMac, els.btnAdminDelete,
+    els.btnOpenGithubImport
+  ].forEach((el) => {
+    if (el) el.disabled = isPinned;
+  });
+  if (isPinned && els.adminSaveStatus) {
+    els.adminSaveStatus.textContent = "Universal Flasher is pinned at #1 (protected). Drag tiles #2+ to reorder.";
+  }
+
   els.admId.value = proj.id || "";
   els.admName.value = proj.name || "";
   els.admShortChip.value = proj.shortChip || "";
@@ -968,7 +1137,7 @@ function populateAdminForm() {
 
 function applyAdminFormToCurrentProject() {
   const proj = state.projects[state.adminSelectedIndex];
-  if (!proj) return;
+  if (!proj || isUniversalFlasherProject(proj)) return;
 
   const newId = els.admId.value.trim() || `project-${state.adminSelectedIndex + 1}`;
   const wasSelected = state.selectedTargetId === proj.id;
@@ -1016,7 +1185,7 @@ function buildCatalogPayload() {
   return {
     schemaVersion: state.catalogSchemaVersion || 2,
     updatedAt: new Date().toISOString(),
-    projects: state.projects
+    projects: state.projects.filter((p) => !isUniversalFlasherProject(p))
   };
 }
 
@@ -1101,6 +1270,10 @@ function setGithubImportStatus(msg, mode = "") {
 function openGithubImportModal() {
   const proj = state.projects[state.adminSelectedIndex];
   if (!proj || !els.githubImportModal) return;
+  if (isUniversalFlasherProject(proj)) {
+    els.adminSaveStatus.textContent = "Universal Flasher is pinned & cannot be overwritten by import.";
+    return;
+  }
 
   const currentGitUrl = proj.githubUrl || "";
   els.ghImportUrlInput.value = currentGitUrl;
@@ -1197,12 +1370,15 @@ async function handleGithubConfigImport(e) {
 async function handleConnectToggle() {
   const target = getActiveTarget();
   if (!target) return;
+  const useStub = isUniversalFlasherProject(target)
+    ? Boolean(els.univStubToggle?.checked)
+    : Boolean(els.chkCustomStub?.checked);
   if (espAdapter.connected) {
     await espAdapter.disconnect();
     els.flashStageText.textContent = t("flashDisconnected");
   } else {
     els.flashStageText.textContent = t("flashConnecting", { port: "WebSerial USB" });
-    const ok = await espAdapter.connect(target, els.chkCustomStub.checked, getActiveLiveInfo());
+    const ok = await espAdapter.connect(target, useStub, getActiveLiveInfo());
     if (ok) {
       const chipLabel = state.detectedHw?.chipDescription || target.shortChip;
       els.flashStageText.textContent = t("flashReadyTarget", { chip: chipLabel });
@@ -1211,13 +1387,77 @@ async function handleConnectToggle() {
     }
   }
   updateConnectionBadges();
+  if (isUniversalFlasherProject(target)) updateUniversalStatusHint();
 }
 
 async function handleFlashStart() {
   if (espAdapter.busy) return;
   const target = getActiveTarget();
+  if (!target) return;
+
+  if (isUniversalFlasherProject(target)) {
+    const localFiles = [];
+    if (state.universalFiles.fw) {
+      localFiles.push({
+        name: state.universalFiles.fw.name,
+        bytes: state.universalFiles.fw.bytes,
+        offset: els.univFwOffset?.value.trim() || "0x10000"
+      });
+    }
+    if (state.universalFiles.bl) {
+      localFiles.push({
+        name: state.universalFiles.bl.name,
+        bytes: state.universalFiles.bl.bytes,
+        offset: els.univBlOffset?.value.trim() || "0x0"
+      });
+    }
+    if (state.universalFiles.pt) {
+      localFiles.push({
+        name: state.universalFiles.pt.name,
+        bytes: state.universalFiles.pt.bytes,
+        offset: els.univPtOffset?.value.trim() || "0x8000"
+      });
+    }
+
+    const eraseAll = Boolean(els.univEraseToggle?.checked);
+    if (localFiles.length === 0 && !eraseAll) {
+      shellPrint("[UNIV] Select at least one .bin file (Firmware / Bootpart / Part-Table) or enable Clear Flash.", "t-err");
+      els.flashStageText.textContent = "Select a .bin file or enable Clear Flash.";
+      return;
+    }
+
+    els.topPortBadge.classList.add("is-flashing");
+    els.btnStartFlash.disabled = true;
+    if (els.btnUnivEraseOnly) els.btnUnivEraseOnly.disabled = true;
+    els.flashProgressFill.style.width = "0%";
+    els.flashPercentText.textContent = "0%";
+
+    try {
+      await espAdapter.flashLocalBinaries({
+        target,
+        localFiles,
+        baud: Number(els.univBaudSelect?.value) || 921600,
+        useCustomStub: Boolean(els.univStubToggle?.checked),
+        eraseAll,
+        useStdPartTableFallback: Boolean(els.univStdPtFallback?.checked),
+        onProgress: (pct, label) => {
+          els.flashProgressFill.style.width = `${pct}%`;
+          els.flashPercentText.textContent = `${pct}%`;
+          els.flashStageText.textContent = label;
+        }
+      });
+      updateConnectionBadges();
+      updateUniversalStatusHint();
+    } finally {
+      els.topPortBadge.classList.remove("is-flashing");
+      els.btnStartFlash.disabled = false;
+      if (els.btnUnivEraseOnly) els.btnUnivEraseOnly.disabled = false;
+    }
+    return;
+  }
+
   const firmware = getActiveFirmware();
-  if (!target || !firmware) return;
+  if (!firmware) return;
 
   els.topPortBadge.classList.add("is-flashing");
   els.btnStartFlash.disabled = true;
@@ -1549,12 +1789,16 @@ function bindEvents() {
   });
 
   els.btnAdminDelete.addEventListener("click", () => {
-    if (state.projects.length <= 1) {
+    const current = state.projects[state.adminSelectedIndex];
+    if (!current) return;
+    if (isUniversalFlasherProject(current)) {
+      els.adminSaveStatus.textContent = "Universal Flasher is pinned at #1 and cannot be deleted.";
+      return;
+    }
+    if (state.projects.filter((p) => !isUniversalFlasherProject(p)).length <= 1) {
       els.adminSaveStatus.textContent = "Cannot delete the last remaining project.";
       return;
     }
-    const current = state.projects[state.adminSelectedIndex];
-    if (!current) return;
     if (!confirm(`Delete project "${current.name}" from the catalog?`)) return;
     state.projects.splice(state.adminSelectedIndex, 1);
     state.adminSelectedIndex = Math.max(0, state.adminSelectedIndex - 1);
@@ -1640,6 +1884,73 @@ function bindEvents() {
   /* FlashMaster Buttons */
   els.btnConnectSerial.addEventListener("click", handleConnectToggle);
   els.btnStartFlash.addEventListener("click", handleFlashStart);
+
+  /* Universal Flasher local .bin file pickers & standalone Erase button */
+  const bindUnivFilePicker = (slotKey, inputEl, nameEl, clearEl, emptyText) => {
+    if (!inputEl || !nameEl) return;
+    inputEl.addEventListener("change", async () => {
+      const file = inputEl.files?.[0];
+      if (!file) return;
+      try {
+        const ab = await file.arrayBuffer();
+        const bytes = new Uint8Array(ab);
+        const sizeKB = Math.max(1, Math.round(bytes.byteLength / 1024));
+        state.universalFiles[slotKey] = { name: file.name, bytes, sizeKB };
+        nameEl.textContent = `${file.name} (${sizeKB} KB)`;
+        nameEl.classList.add("has-file");
+        shellPrint(`[UNIV] Loaded ${slotKey.toUpperCase()}: ${file.name} (${sizeKB} KB)`, "t-ok");
+      } catch (err) {
+        shellPrint(`[UNIV-ERR] Failed to read ${file.name}: ${err.message}`, "t-err");
+      } finally {
+        updateUniversalStatusHint();
+      }
+    });
+    if (clearEl) {
+      clearEl.addEventListener("click", () => {
+        state.universalFiles[slotKey] = null;
+        inputEl.value = "";
+        nameEl.textContent = emptyText;
+        nameEl.classList.remove("has-file");
+        updateUniversalStatusHint();
+      });
+    }
+  };
+
+  bindUnivFilePicker("fw", els.univFwFile, els.univFwName, els.univFwClear, "no file selected");
+  bindUnivFilePicker("bl", els.univBlFile, els.univBlName, els.univBlClear, "optional (bootloader.bin)");
+  bindUnivFilePicker("pt", els.univPtFile, els.univPtName, els.univPtClear, "std fallback (/std-bin-files/)");
+
+  if (els.btnUnivEraseOnly) {
+    els.btnUnivEraseOnly.addEventListener("click", async () => {
+      if (espAdapter.busy) return;
+      const target = getActiveTarget();
+      if (!target || !isUniversalFlasherProject(target)) return;
+      if (!confirm("Erase the ENTIRE flash memory of the connected ESP chip?")) return;
+      els.topPortBadge.classList.add("is-flashing");
+      els.btnStartFlash.disabled = true;
+      els.btnUnivEraseOnly.disabled = true;
+      els.flashProgressFill.style.width = "0%";
+      els.flashPercentText.textContent = "0%";
+      try {
+        await espAdapter.eraseFlashOnly({
+          target,
+          baud: Number(els.univBaudSelect?.value) || 921600,
+          useCustomStub: Boolean(els.univStubToggle?.checked),
+          onProgress: (pct, label) => {
+            els.flashProgressFill.style.width = `${pct}%`;
+            els.flashPercentText.textContent = `${pct}%`;
+            els.flashStageText.textContent = label;
+          }
+        });
+        updateConnectionBadges();
+        updateUniversalStatusHint();
+      } finally {
+        els.topPortBadge.classList.remove("is-flashing");
+        els.btnStartFlash.disabled = false;
+        els.btnUnivEraseOnly.disabled = false;
+      }
+    });
+  }
   els.btnQuickVerify.addEventListener("click", async () => {
     const target = getActiveTarget();
     if (!target) return;

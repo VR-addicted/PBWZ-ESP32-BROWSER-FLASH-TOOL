@@ -11,6 +11,48 @@
 
 export const PROJECTS_JSON_URL = "data/projects.json";
 export const SUMMARY_MAX_LENGTH = 90;
+export const UNIVERSAL_FLASHER_ID = "esp32-universal-flasher";
+
+export function createUniversalFlasherProject() {
+  return {
+    id: UNIVERSAL_FLASHER_ID,
+    name: "ESP32 UNIVERSAL FLASHER",
+    channel: "stable",
+    shortChip: "ESP32 UNIVERSAL",
+    chipId: "AUTO",
+    isUniversalFlasher: true,
+    isPinned: true,
+    arch: "Universal ESP WebSerial Flasher • 14 Bundled Stubs (ESP8266 / ESP32 / S2 / S3 / C2..C6 / H2 / P4)",
+    summary: "Universal ESP flasher: local .bin upload, baud, stub & full erase",
+    imu: "N/A (Universal Flash Mode)",
+    bridge: "Direct USB-UART / USB-JTAG-Serial",
+    image: "assets/GFX/esp32-universal-flasher.jpg",
+    githubUrl: "https://github.com/VR-addicted/PBWZ-ESP32-BROWSER-FLASH-TOOL",
+    defaultBaud: 921600,
+    mockPort: "USB Serial (Auto)",
+    mockMac: "AUTO-DETECT",
+    firmwarePath: "",
+    firmware: {
+      id: `${UNIVERSAL_FLASHER_ID}-local`,
+      version: "LOCAL BIN",
+      versionStyle: "manual",
+      date: "MANUAL",
+      size: "Select files",
+      notes: "Load local firmware.bin, bootloader.bin and optional partition-table.bin directly in your browser.",
+      partitions: []
+    }
+  };
+}
+
+export function isUniversalFlasherProject(project) {
+  return Boolean(project && (project.isUniversalFlasher || project.id === UNIVERSAL_FLASHER_ID));
+}
+
+export function withPinnedUniversalFlasher(projects) {
+  const list = Array.isArray(projects) ? projects : [];
+  const filtered = list.filter((p) => !isUniversalFlasherProject(p));
+  return [createUniversalFlasherProject(), ...filtered];
+}
 
 export const ESP_CHIP_IDS = [
   "ESP8266",
@@ -292,7 +334,7 @@ export async function loadProjectsCatalog(url = PROJECTS_JSON_URL) {
       warnings,
       schemaVersion: Number(parsed?.schemaVersion || 2),
       updatedAt: parsed?.updatedAt || null,
-      projects
+      projects: withPinnedUniversalFlasher(projects)
     };
   } catch (err) {
     return {
@@ -301,7 +343,7 @@ export async function loadProjectsCatalog(url = PROJECTS_JSON_URL) {
       warnings,
       schemaVersion: 2,
       updatedAt: null,
-      projects: [createFallbackProject()]
+      projects: withPinnedUniversalFlasher([createFallbackProject()])
     };
   }
 }
@@ -667,6 +709,18 @@ async function fetchTextViaTieredCdn(coords, fileName) {
 }
 
 export async function fetchLiveCdnReleaseInfo(project, forceRefresh = false) {
+  if (isUniversalFlasherProject(project)) {
+    const fallbackTile = await preloadProjectTileImage(project);
+    return {
+      cdnBase: "",
+      cdnSource: "local-pinned",
+      buildNumber: null,
+      version: null,
+      date: null,
+      changelogLines: [],
+      tileImageUrl: fallbackTile
+    };
+  }
   const coords = parseGithubRepoCoordinates(project?.githubUrl || project?.firmwarePath || "");
   if (!coords) {
     const fallbackTile = await preloadProjectTileImage(project);
